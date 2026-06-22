@@ -3,59 +3,85 @@ package org.betterx.betternether.mixin.common;
 import org.betterx.betternether.blocks.BlockStatueRespawner;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Optional;
-import org.jetbrains.annotations.Nullable;
 
 @Mixin(ServerPlayer.class)
 public abstract class PlayerEntityMixin {
-
-    @Shadow
-    public abstract ServerLevel serverLevel();
-
-    @Shadow
-    @Nullable
-    private BlockPos respawnPosition;
-
-    @Inject(method = "getRespawnPosition", at = @At(value = "HEAD"), cancellable = true)
-    private void bn_statueRespawn(
-            CallbackInfoReturnable<BlockPos> info
+    @Inject(method = "findRespawnAndUseSpawnBlock", at = @At("HEAD"), cancellable = true)
+    private static void bn_findStatueRespawnPosition(
+            ServerLevel level,
+            BlockPos pos,
+            float orientation,
+            boolean forced,
+            boolean alive,
+            CallbackInfoReturnable<Optional<ServerPlayer.RespawnPosAngle>> info
     ) {
-        final BlockPos pos = this.respawnPosition;
-        if (pos == null) return;
-        final BlockState blockState = this.serverLevel().getBlockState(pos);
-        final Block block = blockState.getBlock();
-        if (block instanceof BlockStatueRespawner) {
-            final Optional<Vec3> op = bn_findRespawnPosition(this.serverLevel(), pos, blockState);
-            if (op.isPresent()) {
-                info.setReturnValue(new BlockPos((int) op.get().x, (int) op.get().y, (int) op.get().z));
-                info.cancel();
-            }
-
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof BlockStatueRespawner) {
+            info.setReturnValue(bn_findSafeRespawnPosition(level, pos, state));
         }
     }
 
     @Unique
-    private static Optional<Vec3> bn_findRespawnPosition(ServerLevel world, BlockPos pos, BlockState state) {
-        if (state.getValue(BlockStatueRespawner.TOP))
-            pos = pos.below();
-        pos = pos.relative(state.getValue(BlockStatueRespawner.FACING));
-        BlockState state2 = world.getBlockState(pos);
-        if (!state2.blocksMotion() && state2.getCollisionShape(world, pos).isEmpty())
-            return Optional.of(Vec3.atLowerCornerOf(pos).add(0.5, 0, 0.5));
-        else
+    private static Optional<ServerPlayer.RespawnPosAngle> bn_findSafeRespawnPosition(
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state
+    ) {
+        BlockPos basePos = state.getValue(BlockStatueRespawner.TOP) ? pos.below() : pos;
+        BlockState baseState = level.getBlockState(basePos);
+        if (!(baseState.getBlock() instanceof BlockStatueRespawner)) {
             return Optional.empty();
+        }
+
+        Direction facing = baseState.getValue(BlockStatueRespawner.FACING);
+        Direction right = facing.getClockWise();
+        Direction left = right.getOpposite();
+        Direction back = facing.getOpposite();
+        int[] yOffsets = new int[]{0, -1, 1};
+        int[][] xzOffsets = new int[][]{
+                {facing.getStepX(), facing.getStepZ()},
+                {right.getStepX(), right.getStepZ()},
+                {left.getStepX(), left.getStepZ()},
+                {back.getStepX(), back.getStepZ()},
+                {facing.getStepX() + right.getStepX(), facing.getStepZ() + right.getStepZ()},
+                {facing.getStepX() + left.getStepX(), facing.getStepZ() + left.getStepZ()},
+                {back.getStepX() + right.getStepX(), back.getStepZ() + right.getStepZ()},
+                {back.getStepX() + left.getStepX(), back.getStepZ() + left.getStepZ()}
+        };
+
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (boolean onlySafePositions : new boolean[]{true, false}) {
+            for (int[] xzOffset : xzOffsets) {
+                for (int yOffset : yOffsets) {
+                    mutable.set(basePos.getX() + xzOffset[0], basePos.getY() + yOffset, basePos.getZ() + xzOffset[1]);
+                    Vec3 spawnPos = DismountHelper.findSafeDismountLocation(
+                            EntityType.PLAYER,
+                            level,
+                            mutable,
+                            onlySafePositions
+                    );
+                    if (spawnPos != null) {
+                        return Optional.of(ServerPlayer.RespawnPosAngle.of(spawnPos, basePos));
+                    }
+                }
+            }
+        }
+
+        return Optional.empty();
     }
 }

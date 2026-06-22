@@ -108,7 +108,14 @@ public class BlockStatueRespawner extends BlockBaseNotFull implements BehaviourM
                 );
             if (!world.isClientSide) {
                 player.displayClientMessage(Component.translatable("message.spawn_set", new Object[0]), true);
-                ((ServerPlayer) player).setRespawnPosition(world.dimension(), pos, player.getYHeadRot(), true, false);
+                BlockPos spawnPos = state.getValue(TOP) ? pos.below() : pos;
+                ((ServerPlayer) player).setRespawnPosition(
+                        world.dimension(),
+                        spawnPos,
+                        player.getYHeadRot(),
+                        false,
+                        false
+                );
             }
             player.playSound(SoundEvents.TOTEM_USE, 0.7F, 1.0F);
             return InteractionResult.SUCCESS;

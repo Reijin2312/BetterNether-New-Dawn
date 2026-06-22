@@ -13,6 +13,7 @@ extendable    class    net/minecraft/world/level/levelgen/structure/StructureSta
 accessible    class    net/minecraft/client/particle/DripParticle$DripHangParticle
 accessible    class    net/minecraft/world/level/levelgen/SurfaceRules$VerticalGradientConditionSource
 accessible    class    net/minecraft/world/level/levelgen/flat/FlatLevelGeneratorPresets$Bootstrap
+accessible    class    net/minecraft/server/level/ServerPlayer$RespawnPosAngle
 
 # Methods
 accessible method net/minecraft/server/commands/LocateCommand getHolders (Lnet/minecraft/commands/arguments/ResourceOrTagKeyArgument$Result;Lnet/minecraft/core/Registry;)Ljava/util/Optional;
