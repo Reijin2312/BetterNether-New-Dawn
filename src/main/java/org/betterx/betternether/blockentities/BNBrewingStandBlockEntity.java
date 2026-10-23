@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.BrewingStandMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.level.Level;
@@ -214,7 +215,8 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
         }
 
         source.shrink(1);
-        ItemStack remainder = source.getItem().getCraftingRemainder().create();
+        ItemStackTemplate remainderTemplate = source.getItem().getCraftingRemainder();
+        ItemStack remainder = remainderTemplate != null ? remainderTemplate.create() : ItemStack.EMPTY;
         if (!remainder.isEmpty()) {
             ItemStack itemStack2 = remainder.copy();
             if (source.isEmpty()) {
