@@ -42,14 +42,17 @@ import java.util.Iterator;
 public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
     private static final int BREW_TIME_TICKS = 400;
     private static final int BREW_TIME_STEP = 2;
+    private static final int FUEL_USES = 20;
     private static final int[] TOP_SLOTS = new int[]{3};
     private static final int[] BOTTOM_SLOTS = new int[]{0, 1, 2, 3};
     private static final int[] SIDE_SLOTS = new int[]{0, 1, 2, 4};
     private NonNullList<ItemStack> inventory;
     private int brewTime;
+    private int totalBrewTime = BREW_TIME_TICKS;
     private boolean[] slotsEmptyLastTick;
     private Item itemBrewing;
     private int fuel;
+    private int totalFuel = FUEL_USES;
     private final RecipeManager.CachedCheck<BrewingInput, BrewingRecipe> quickCheck =
             RecipeManager.createCheck(RecipeType.BREWING);
     protected final ContainerData propertyDelegate;
@@ -64,6 +67,10 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
                         return BNBrewingStandBlockEntity.this.brewTime;
                     case 1:
                         return BNBrewingStandBlockEntity.this.fuel;
+                    case 2:
+                        return BNBrewingStandBlockEntity.this.totalBrewTime;
+                    case 3:
+                        return BNBrewingStandBlockEntity.this.totalFuel;
                     default:
                         return 0;
                 }
@@ -76,12 +83,18 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
                         break;
                     case 1:
                         BNBrewingStandBlockEntity.this.fuel = value;
+                        break;
+                    case 2:
+                        BNBrewingStandBlockEntity.this.totalBrewTime = value;
+                        break;
+                    case 3:
+                        BNBrewingStandBlockEntity.this.totalFuel = value;
                 }
 
             }
 
             public int getCount() {
-                return 2;
+                return 4;
             }
         };
     }
@@ -121,7 +134,8 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
     public static void tick(Level world, BlockPos pos, BlockState state, BNBrewingStandBlockEntity blockEntity) {
         ItemStack itemStack = blockEntity.inventory.get(4);
         if (blockEntity.fuel <= 0 && itemStack.getItem() == Items.BLAZE_POWDER) {
-            blockEntity.fuel = 20;
+            blockEntity.fuel = FUEL_USES;
+            blockEntity.totalFuel = FUEL_USES;
             itemStack.shrink(1);
             setChanged(world, pos, state);
         }
@@ -146,6 +160,7 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
         } else if (bl && blockEntity.fuel > 0) {
             --blockEntity.fuel;
             blockEntity.brewTime = BREW_TIME_TICKS;
+            blockEntity.totalBrewTime = BREW_TIME_TICKS;
             blockEntity.itemBrewing = itemStack2.getItem();
             setChanged(world, pos, state);
         }
@@ -254,15 +269,19 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
         this.inventory = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, this.inventory);
         this.brewTime = tag.getShortOr("BrewTime", (short) 0);
+        this.totalBrewTime = tag.getIntOr("total_brew_time", BREW_TIME_TICKS);
         this.fuel = tag.getByteOr("Fuel", (byte) 0);
+        this.totalFuel = tag.getIntOr("total_fuel", FUEL_USES);
     }
 
     @Override
     protected void saveAdditional(ValueOutput tag) {
         super.saveAdditional(tag);
         tag.putShort("BrewTime", (short) this.brewTime);
+        tag.putInt("total_brew_time", this.totalBrewTime);
         ContainerHelper.saveAllItems(tag, this.inventory);
         tag.putByte("Fuel", (byte) this.fuel);
+        tag.putInt("total_fuel", this.totalFuel);
     }
 
     public ItemStack getItem(int slot) {

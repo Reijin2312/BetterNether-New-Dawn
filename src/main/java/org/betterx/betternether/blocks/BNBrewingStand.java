@@ -49,6 +49,17 @@ public class BNBrewingStand extends BrewingStandBlock implements IRenderTypeable
     }
 
     @Override
+    protected InteractionResult useWithoutItem(
+            BlockState state,
+            Level world,
+            BlockPos pos,
+            Player player,
+            BlockHitResult hit
+    ) {
+        return openBrewingStand(world, pos, player);
+    }
+
+    @Override
     protected InteractionResult useItemOn(
             ItemStack itemStack,
             BlockState state,
@@ -58,6 +69,10 @@ public class BNBrewingStand extends BrewingStandBlock implements IRenderTypeable
             InteractionHand hand,
             BlockHitResult hit
     ) {
+        return openBrewingStand(world, pos, player);
+    }
+
+    private InteractionResult openBrewingStand(Level world, BlockPos pos, Player player) {
         if (world.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else {
@@ -67,7 +82,7 @@ public class BNBrewingStand extends BrewingStandBlock implements IRenderTypeable
                 player.awardStat(Stats.INTERACT_WITH_BREWINGSTAND);
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS_SERVER;
         }
     }
 
