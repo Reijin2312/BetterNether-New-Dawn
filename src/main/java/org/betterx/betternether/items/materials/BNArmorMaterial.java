@@ -14,6 +14,7 @@ class BNArmorMaterials {
     public static final Holder<ArmorMaterial> CINCINNASITE = CustomArmorMaterial
             .start(BetterNether.C.mk("cincinnasite"))
             .defense(3, 5, 6, 3, 12)
+            .durability(16)
             .enchantmentValue(20)
             .equipSound(SoundEvents.ARMOR_EQUIP_GOLD)
             .toughness(1.0f)
@@ -24,6 +25,7 @@ class BNArmorMaterials {
     public static final Holder<ArmorMaterial> NETHER_RUBY = CustomArmorMaterial
             .start(BetterNether.C.mk("nether_ruby"))
             .defense(3, 5, 7, 3, 18)
+            .durability(36)
             .enchantmentValue(25)
             .equipSound(SoundEvents.ARMOR_EQUIP_DIAMOND)
             .toughness(1.4f)
@@ -34,6 +36,7 @@ class BNArmorMaterials {
     public static final Holder<ArmorMaterial> FLAMING_RUBY = CustomArmorMaterial
             .start(BetterNether.C.mk("flaming_ruby"))
             .defense(3, 6, 8, 3, 30)
+            .durability(42)
             .enchantmentValue(30)
             .equipSound(SoundEvents.ARMOR_EQUIP_NETHERITE)
             .toughness(2.6f)
