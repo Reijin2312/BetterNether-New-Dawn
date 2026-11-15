@@ -11,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -99,6 +100,30 @@ public final class BetterNetherGameTests implements ModInitializer {
         helper.assertTrue(!cone.defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(POS)),
                 "rubeus_cone survives with no ceiling support");
         helper.succeed();
+    }
+
+    @GameTest
+    public void armorKeepsConfiguredDurability(GameTestHelper helper) {
+        assertMaxDamage(helper, "cincinnasite_helmet", 176);
+        assertMaxDamage(helper, "cincinnasite_chestplate", 256);
+        assertMaxDamage(helper, "cincinnasite_leggings", 240);
+        assertMaxDamage(helper, "cincinnasite_boots", 208);
+        assertMaxDamage(helper, "nether_ruby_helmet", 396);
+        assertMaxDamage(helper, "nether_ruby_chestplate", 576);
+        assertMaxDamage(helper, "nether_ruby_leggings", 540);
+        assertMaxDamage(helper, "nether_ruby_boots", 468);
+        assertMaxDamage(helper, "flaming_ruby_helmet", 462);
+        assertMaxDamage(helper, "flaming_ruby_chestplate", 672);
+        assertMaxDamage(helper, "flaming_ruby_leggings", 630);
+        assertMaxDamage(helper, "flaming_ruby_boots", 546);
+        helper.succeed();
+    }
+
+    private static void assertMaxDamage(GameTestHelper helper, String path, int expected) {
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("betternether", path));
+        helper.assertTrue(item != Items.AIR, "Missing BetterNether item: " + path);
+        int actual = new ItemStack(item).getMaxDamage();
+        helper.assertTrue(actual == expected, path + " has durability " + actual + ", expected " + expected);
     }
 
     private static void assertTagged(GameTestHelper helper, String blockId, String namespace, String path) {
