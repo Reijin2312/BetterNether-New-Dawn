@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -43,6 +44,7 @@ public final class BetterNetherGameTests {
         register(event, environment, "corrected_vanilla_and_mod_tags_are_loaded", BetterNetherGameTests::correctedVanillaAndModTagsAreLoaded);
         register(event, environment, "rubeus_leaves_use_vanilla_decay_state", BetterNetherGameTests::rubeusLeavesUseVanillaDecayState);
         register(event, environment, "support_sensitive_plants_reject_air", BetterNetherGameTests::supportSensitivePlantsRejectAir);
+        register(event, environment, "armor_keeps_configured_durability", BetterNetherGameTests::armorKeepsConfiguredDurability);
     }
 
     private static void register(
@@ -135,6 +137,29 @@ public final class BetterNetherGameTests {
         helper.succeed();
     }
 
+    public static void armorKeepsConfiguredDurability(GameTestHelper helper) {
+        assertMaxDamage(helper, "cincinnasite_helmet", 176);
+        assertMaxDamage(helper, "cincinnasite_chestplate", 256);
+        assertMaxDamage(helper, "cincinnasite_leggings", 240);
+        assertMaxDamage(helper, "cincinnasite_boots", 208);
+        assertMaxDamage(helper, "nether_ruby_helmet", 396);
+        assertMaxDamage(helper, "nether_ruby_chestplate", 576);
+        assertMaxDamage(helper, "nether_ruby_leggings", 540);
+        assertMaxDamage(helper, "nether_ruby_boots", 468);
+        assertMaxDamage(helper, "flaming_ruby_helmet", 462);
+        assertMaxDamage(helper, "flaming_ruby_chestplate", 672);
+        assertMaxDamage(helper, "flaming_ruby_leggings", 630);
+        assertMaxDamage(helper, "flaming_ruby_boots", 546);
+        helper.succeed();
+    }
+
+    private static void assertMaxDamage(GameTestHelper helper, String path, int expected) {
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("betternether", path));
+        helper.assertTrue(item != Items.AIR, "Missing BetterNether item: " + path);
+        int actual = new ItemStack(item).getMaxDamage();
+        helper.assertTrue(actual == expected, path + " has durability " + actual + ", expected " + expected);
+    }
+
     private static void assertTagged(GameTestHelper helper, String blockId, String namespace, String path) {
         helper.assertTrue(block(blockId).defaultBlockState().is(tag(namespace, path)),
                 blockId + " is absent from #" + namespace + ":" + path);
@@ -154,4 +179,3 @@ public final class BetterNetherGameTests {
         return Identifier.fromNamespaceAndPath("betternether", path);
     }
 }
-
