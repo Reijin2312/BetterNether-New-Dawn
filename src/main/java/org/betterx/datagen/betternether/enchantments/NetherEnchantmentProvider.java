@@ -56,7 +56,7 @@ public class NetherEnchantmentProvider extends WoverEnchantmentProvider {
                                 new DamageItem(
                                         LevelBasedValue.constant(1.0F)
                                 ),
-                                new Ignite(LevelBasedValue.constant(100.0F))
+                                new Ignite(LevelBasedValue.constant(5.0F))
                         ),
                         LootItemRandomChanceCondition.randomChance(
                                 EnchantmentLevelProvider.forEnchantmentLevel(LevelBasedValue.perLevel(0.25F))

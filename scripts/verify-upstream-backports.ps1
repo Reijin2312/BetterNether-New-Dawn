@@ -68,7 +68,7 @@ foreach ($repo in $repos) {
     Assert-Check (Test-Path -LiteralPath $root) $repo 'repository is missing'
     if (-not (Test-Path -LiteralPath $root)) { continue }
 
-    $subjects = git -C $root log --format=%s -16
+    $subjects = git -C $root log --format=%s -100
     Assert-Check ($subjects -contains 'Backport upstream gameplay and data fixes') $repo 'upstream gameplay/data commit is missing'
     Assert-Check ($subjects -contains 'Fix nether city generation conflicts') $repo 'Nether City conflict commit is missing'
 
@@ -179,6 +179,25 @@ foreach ($repo in $repos) {
         $armor = Read-Relative $root 'src/main/java/org/betterx/betternether/mixin/client/PlayerArmorMixin.java'
         Assert-Match $armor '(SLIM|slim)' $repo 'slim-player armor model fix'
     }
+
+    # November 2026 upstream releases.
+    $rubyFireData = Assert-Json $root 'src/main/generated/data/betternether/enchantment/ruby_fire.json' $repo
+    Assert-Match $rubyFireData '"duration"\s*:\s*5(?:\.0)?' $repo 'Ruby Fire retaliation lasts five seconds'
+    Assert-NoMatch $rubyFireData '"duration"\s*:\s*100(?:\.0)?' $repo 'old 100-second Ruby Fire duration must not return'
+
+    foreach ($cityLoot in @('city_surprise', 'library', 'wither_tower_bonus')) {
+        $loot = Assert-Json $root "src/main/generated/data/betternether/loot_table/chests/$cityLoot.json" $repo
+        Assert-Match $loot '"pools"' $repo "$cityLoot updated city loot table"
+    }
+    $cityStructure = Read-Relative $root 'src/main/java/org/betterx/betternether/world/structures/city/CityStructure.java'
+    Assert-Match $cityStructure 'DEFAULT_HEIGHT\s*=\s*35' $repo 'Nether City placement height'
+
+    $pig = Read-Relative $root 'src/main/java/org/betterx/betternether/entity/EntityFlyingPig.java'
+    Assert-Match $pig 'dropCustomDeathLoot.*?NETHER_WART' $repo 'warted flying pig drops wart once through death loot'
+    Assert-NoMatch $pig 'tickDeath.*?NETHER_WART' $repo 'warted flying pig must not repeat wart drops every death tick'
+
+    Assert-Match $lang 'Framed Quartz Glass Pane' $repo 'quartz pane English names'
+    Assert-Match $lang '(Boat|Raft)' $repo 'boat and raft English names'
 }
 
 if ($failures.Count) {
