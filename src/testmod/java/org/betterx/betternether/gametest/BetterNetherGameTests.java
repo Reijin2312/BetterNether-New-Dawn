@@ -24,6 +24,40 @@ import java.util.List;
 public final class BetterNetherGameTests implements ModInitializer {
     private static final BlockPos POS = new BlockPos(1, 1, 1);
 
+    @GameTest
+    public void novemberBalanceResourcesArePackaged(GameTestHelper helper) {
+        assertPackagedResourceContains(helper, "/data/betternether/enchantment/ruby_fire.json", "\"duration\": 5");
+        for (String loot : List.of("city_surprise", "library", "wither_tower_bonus")) {
+            assertPackagedResourceContains(
+                    helper,
+                    "/data/betternether/loot_table/chests/" + loot + ".json",
+                    "\"pools\""
+            );
+        }
+        try {
+            var height = org.betterx.betternether.world.structures.city.CityStructure.class
+                    .getDeclaredField("DEFAULT_HEIGHT");
+            height.setAccessible(true);
+            helper.assertTrue(height.getInt(null) == 35, "Nether City default height is not 35");
+        } catch (ReflectiveOperationException exception) {
+            helper.fail("Could not verify Nether City height: " + exception);
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void assertPackagedResourceContains(GameTestHelper helper, String path, String expected) {
+        try (var stream = BetterNetherGameTests.class.getResourceAsStream(path)) {
+            helper.assertTrue(stream != null, "Missing packaged resource " + path);
+            if (stream != null) {
+                String text = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                helper.assertTrue(text.contains(expected), path + " does not contain " + expected);
+            }
+        } catch (java.io.IOException exception) {
+            helper.fail("Could not read " + path + ": " + exception);
+        }
+    }
+
     @Override
     public void onInitialize() {
         // The headless GameTest server enables every built-in pack, including optional compatibility
