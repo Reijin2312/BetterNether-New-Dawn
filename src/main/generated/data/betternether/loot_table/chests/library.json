@@ -2,11 +2,13 @@
   "type": "minecraft:chest",
   "pools": [
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 3.0,
@@ -22,6 +24,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 2.0,
@@ -37,6 +40,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 3.0,
@@ -52,6 +56,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 2.0,
@@ -67,6 +72,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 3.0,
@@ -82,6 +88,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 3.0,
@@ -101,11 +108,13 @@
       }
     },
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 6.0,
@@ -115,7 +124,7 @@
             }
           ],
           "name": "minecraft:lapis_block",
-          "weight": 8
+          "weight": 32
         },
         {
           "type": "minecraft:item",
@@ -125,7 +134,8 @@
               "options": "minecraft:unbreaking"
             }
           ],
-          "name": "betternether:flaming_ruby_pickaxe"
+          "name": "betternether:flaming_ruby_pickaxe",
+          "weight": 4
         },
         {
           "type": "minecraft:item",
@@ -136,7 +146,7 @@
             }
           ],
           "name": "betternether:nether_ruby_pickaxe",
-          "weight": 4
+          "weight": 16
         },
         {
           "type": "minecraft:item",
@@ -158,12 +168,13 @@
             }
           ],
           "name": "minecraft:diamond_pickaxe",
-          "weight": 8
+          "weight": 32
         }
       ],
       "rolls": 1.0
     },
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
@@ -192,6 +203,7 @@
       }
     },
     {
+      "bonus_rolls": 0.0,
       "conditions": [
         {
           "chance": 0.7,
@@ -213,6 +225,7 @@
       "rolls": 1.0
     },
     {
+      "bonus_rolls": 0.0,
       "conditions": [
         {
           "chance": 0.7,
@@ -224,6 +237,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 4.0,
@@ -238,6 +252,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 8.0,
@@ -252,11 +267,13 @@
       "rolls": 1.0
     },
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 12.0,
@@ -272,6 +289,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 8.0,
@@ -292,6 +310,7 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "add": false,
               "count": {
                 "type": "minecraft:uniform",
                 "max": 12.0,
@@ -306,6 +325,5 @@
       ],
       "rolls": 2.0
     }
-  ],
-  "random_sequence": "betternether:chests/library"
+  ]
 }
