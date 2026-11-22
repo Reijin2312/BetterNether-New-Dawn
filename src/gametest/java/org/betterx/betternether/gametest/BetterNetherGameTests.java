@@ -88,6 +88,9 @@ public final class BetterNetherGameTests {
         assertTagged(helper, "bone_button", "minecraft", "stone_buttons");
         assertTagged(helper, "rubeus_bookshelf", "minecraft", "enchantment_power_provider");
         assertTagged(helper, "rubeus_sapling", "minecraft", "washed_away_by_fluids");
+        assertTagged(helper, "blackstone_furnace", "c", "player_workstations/furnaces");
+        assertTagged(helper, "basalt_furnace", "c", "player_workstations/furnaces");
+        assertTagged(helper, "netherrack_furnace", "c", "player_workstations/furnaces");
         helper.assertTrue(Blocks.CRIMSON_NYLIUM.defaultBlockState().is(tag("betternether", "nether_nylium")),
                 "vanilla crimson nylium is absent from BetterNether's soil tag");
         helper.succeed();
