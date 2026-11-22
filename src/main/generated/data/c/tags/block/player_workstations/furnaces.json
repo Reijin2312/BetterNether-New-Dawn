@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "betternether:blackstone_furnace",
+    "betternether:basalt_furnace",
+    "betternether:netherrack_furnace"
+  ]
+}
