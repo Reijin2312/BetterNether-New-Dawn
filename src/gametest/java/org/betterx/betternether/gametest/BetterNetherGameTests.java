@@ -1,5 +1,8 @@
 package org.betterx.betternether.gametest;
 
+import org.betterx.betternether.registry.NetherBlocks;
+import org.betterx.betternether.registry.NetherTags;
+
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -32,6 +35,8 @@ public final class BetterNetherGameTests {
         TestData<Holder<TestEnvironmentDefinition>> data = new TestData<>(environment, id(TEMPLATE), 200, 0, true);
         event.registerTest(id("november_balance_resources_are_packaged"),
                 new DirectTestInstance(data, BetterNetherGameTests::novemberBalanceResourcesArePackaged));
+        event.registerTest(id("furnaces_are_common_workstations"),
+                new DirectTestInstance(data, BetterNetherGameTests::furnacesAreCommonWorkstations));
     }
 
     private static void novemberBalanceResourcesArePackaged(GameTestHelper helper) {
@@ -47,6 +52,20 @@ public final class BetterNetherGameTests {
         } catch (ReflectiveOperationException exception) {
             helper.fail("Could not verify Nether City height: " + exception);
             return;
+        }
+        helper.succeed();
+    }
+
+    private static void furnacesAreCommonWorkstations(GameTestHelper helper) {
+        for (var furnace : List.of(
+                NetherBlocks.BLACKSTONE_FURNACE,
+                NetherBlocks.BASALT_FURNACE,
+                NetherBlocks.NETHERRACK_FURNACE
+        )) {
+            helper.assertTrue(
+                    furnace.defaultBlockState().is(NetherTags.FURNACES),
+                    "Furnace is missing from c:player_workstations/furnaces: " + furnace
+            );
         }
         helper.succeed();
     }
