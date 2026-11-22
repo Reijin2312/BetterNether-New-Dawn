@@ -24,6 +24,7 @@ public class NetherTags {
     public static final TagKey<Item> SOUL_GROUND_ITEM = TagManager.ITEMS.makeTag(BetterNether.C, "soul_ground");
 
     public static final TagKey<Block> NETHER_FARMLAND = TagManager.BLOCKS.makeTag(BetterNether.C, "nether_farmland");
+    public static final TagKey<Block> FURNACES = TagManager.BLOCKS.makeCommonTag("player_workstations/furnaces");
     public static final TagKey<Block> NETHER_NYLIUM = TagManager.BLOCKS.makeTag(BetterNether.C, "nether_nylium");
 
 

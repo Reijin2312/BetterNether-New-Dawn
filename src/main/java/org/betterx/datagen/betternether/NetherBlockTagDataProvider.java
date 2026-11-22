@@ -21,6 +21,12 @@ public class NetherBlockTagDataProvider extends WoverTagProvider.ForBlocks {
         context.add(NetherTags.NETHER_SAND, Blocks.SOUL_SAND);
         context.add(BlockTags.BEACON_BASE_BLOCKS, NetherBlocks.NETHER_RUBY_BLOCK);
         context.add(
+                NetherTags.FURNACES,
+                NetherBlocks.BLACKSTONE_FURNACE,
+                NetherBlocks.BASALT_FURNACE,
+                NetherBlocks.NETHERRACK_FURNACE
+        );
+        context.add(
                 BlockTags.NETHER_CARVER_REPLACEABLES,
                 NetherBlocks.BLEACHED_GLOOMSCULK,
                 NetherBlocks.MOLTEN_GLOOMSCULK,
