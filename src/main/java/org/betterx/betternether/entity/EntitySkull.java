@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -70,7 +70,7 @@ public class EntitySkull extends Monster {
         return !this.onGround();
     }
 
-    class SkullLookControl extends LookControl {
+    class SkullLookControl extends StandardLookControl {
         SkullLookControl(Mob entity) {
             super(entity);
         }
@@ -232,7 +232,6 @@ public class EntitySkull extends Monster {
 
     @Override
     protected void checkFallDamage(
-            double heightDifference,
             boolean onGround,
             BlockState landedState,
             BlockPos landedPosition

@@ -13,7 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Supplier;
@@ -34,7 +34,7 @@ public class BlockOre extends BaseOreBlock implements BlockTagProvider, CustomBl
                         .createStone(MapColor.COLOR_RED)
                         .strength(3, 5)
                         .requiresCorrectToolForDrops()
-                        .sound(SoundType.NETHERRACK),
+                        .sound(BlockSoundSets.NETHERRACK),
                 drop,
                 minCount,
                 maxCount,

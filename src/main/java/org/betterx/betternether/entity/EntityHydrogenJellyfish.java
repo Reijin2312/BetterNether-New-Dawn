@@ -73,7 +73,7 @@ public class EntityHydrogenJellyfish extends DespawnableAnimal {
     }
 
     @Override
-    protected void jumpInLiquid(TagKey<Fluid> fluid) {
+    protected void jumpInLiquid(java.util.List<net.minecraft.core.Holder<Fluid>> fluids) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.01D, 0.0D));
     }
 
@@ -223,7 +223,6 @@ public class EntityHydrogenJellyfish extends DespawnableAnimal {
 
     @Override
     protected void checkFallDamage(
-            double heightDifference,
             boolean onGround,
             BlockState landedState,
             BlockPos landedPosition

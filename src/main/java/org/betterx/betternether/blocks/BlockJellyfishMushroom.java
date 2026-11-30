@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -46,7 +46,7 @@ public class BlockJellyfishMushroom extends BlockBaseNotFull implements AddMinea
         super(Materials.makeNetherWood(MapColor.COLOR_CYAN)
                        .lightLevel(s -> 13)
                        .destroyTime(0.1F)
-                       .sound(SoundType.FUNGUS)
+                       .sound(BlockSoundSets.FUNGUS)
                        .strength(1)
                        .bounceRestitution(1.0F)
                        .noOcclusion());

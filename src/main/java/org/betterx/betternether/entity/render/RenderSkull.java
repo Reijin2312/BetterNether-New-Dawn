@@ -46,7 +46,7 @@ public class RenderSkull extends MobRenderer<EntitySkull, ModelSkull.SkullRender
 
     @Override
     protected int getBlockLightLevel(EntitySkull entity, BlockPos pos) {
-        return Mth.clamp(super.getBlockLightLevel(entity, pos), 7, 15);
+        return Math.clamp(super.getBlockLightLevel(entity, pos), 7, 15);
     }
 
     @Override

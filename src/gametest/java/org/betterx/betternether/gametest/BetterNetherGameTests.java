@@ -2,6 +2,7 @@ package org.betterx.betternether.gametest;
 
 import org.betterx.betternether.registry.NetherBlocks;
 import org.betterx.betternether.registry.NetherTags;
+import org.betterx.wover.structure.api.structures.StructurePlacement;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
@@ -13,6 +14,8 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -37,6 +40,20 @@ public final class BetterNetherGameTests {
                 new DirectTestInstance(data, BetterNetherGameTests::novemberBalanceResourcesArePackaged));
         event.registerTest(id("furnaces_are_common_workstations"),
                 new DirectTestInstance(data, BetterNetherGameTests::furnacesAreCommonWorkstations));
+        event.registerTest(id("structure_placement_distinguishes_solid_air_and_lava"),
+                new DirectTestInstance(data, BetterNetherGameTests::structurePlacementDistinguishesSolidAirAndLava));
+    }
+
+    private static void structurePlacementDistinguishesSolidAirAndLava(GameTestHelper helper) {
+        NoiseColumn column = new NoiseColumn(0, 8);
+        column.setSolid(3);
+        column.setFluid(4, Blocks.LAVA.defaultBlockState());
+
+        helper.assertTrue(StructurePlacement.sampleBlock(column, 3).isSolid(), "Solid noise terrain was not recognized");
+        helper.assertTrue(StructurePlacement.sampleBlock(column, 4).is(Blocks.LAVA), "Lava in the noise column was lost");
+        helper.assertTrue(StructurePlacement.sampleBlock(column, 5).isAir(), "Empty noise terrain was not recognized");
+        helper.assertTrue(StructurePlacement.sampleBlock(column, -1).isAir(), "Below-column samples must remain air");
+        helper.succeed();
     }
 
     private static void novemberBalanceResourcesArePackaged(GameTestHelper helper) {

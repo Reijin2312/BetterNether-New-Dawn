@@ -123,11 +123,6 @@ public class EntityNagaProjectile extends Mob {
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
-        return false;
-    }
-
-    @Override
     public boolean isSilent() {
         return true;
     }

@@ -2,9 +2,9 @@ package org.betterx.betternether.registry;
 
 import org.betterx.betternether.BetterNether;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
 
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.GameRule;
@@ -25,7 +25,7 @@ public class NetherGameRules {
     public static final GameRule<Boolean> GLOOMWISP_DROPS_EXPERIENCE = new GameRule<>(
             GameRuleCategory.DROPS,
             GameRuleType.BOOL,
-            BoolArgumentType.bool(),
+            BooleanArgument.INSTANCE,
             GameRuleTypeVisitor::visitBoolean,
             Codec.BOOL,
             value -> value ? 1 : 0,
@@ -38,7 +38,7 @@ public class NetherGameRules {
     public static final GameRule<Boolean> GROW_LARGE_ANCHOR_TREES = booleanRule(GameRuleCategory.UPDATES, false);
 
     private static GameRule<Boolean> booleanRule(GameRuleCategory category, boolean defaultValue) {
-        return new GameRule<>(category, GameRuleType.BOOL, BoolArgumentType.bool(),
+        return new GameRule<>(category, GameRuleType.BOOL, BooleanArgument.INSTANCE,
                 GameRuleTypeVisitor::visitBoolean, Codec.BOOL, value -> value ? 1 : 0,
                 defaultValue, FeatureFlagSet.of());
     }

@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
@@ -115,7 +116,7 @@ public class BuildingStructureProcessor implements StructureProcessor {
         } else if (block instanceof TrapDoorBlock) {
             return setState(palette.getTrapdoor(state), structureBlockInfo2);
         } else if (block instanceof PressurePlateBlock) {
-            if (state.getSoundType() == SoundType.WOOD)
+            if (state.getSounds().filter(BlockSoundSets.WOOD::equals).isPresent())
                 return setState(palette.getWoodenPlate(state), structureBlockInfo2);
             else
                 return setState(palette.getStonePlate(state), structureBlockInfo2);

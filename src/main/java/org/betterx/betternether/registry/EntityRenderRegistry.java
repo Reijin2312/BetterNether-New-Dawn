@@ -1,16 +1,19 @@
 package org.betterx.betternether.registry;
 
 import org.betterx.bclib.furniture.renderer.RenderChair;
+import org.betterx.bclib.registry.BaseBlockEntityRenders;
 import org.betterx.betternether.BetterNether;
 import org.betterx.betternether.entity.model.*;
 import org.betterx.betternether.entity.render.*;
 
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @EventBusSubscriber(modid = BetterNether.MOD_ID, value = Dist.CLIENT)
 public class EntityRenderRegistry {
@@ -30,17 +33,18 @@ public class EntityRenderRegistry {
     }
 
     @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    public static void registerRenderers(RegisterEvent event) {
+        if (!event.getRegistryKey().equals(ClientRegistries.ENTITY_RENDERER)) return;
         if (NetherEntities.LEGACY_CHAIR != null) {
-            event.registerEntityRenderer(NetherEntities.LEGACY_CHAIR, RenderChair::new);
+            BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.LEGACY_CHAIR, RenderChair::new);
         }
-        event.registerEntityRenderer(NetherEntities.FIREFLY.type(), RenderFirefly::new);
-        event.registerEntityRenderer(NetherEntities.HYDROGEN_JELLYFISH.type(), RenderHydrogenJellyfish::new);
-        event.registerEntityRenderer(NetherEntities.NAGA.type(), RenderNaga::new);
-        event.registerEntityRenderer(NetherEntities.NAGA_PROJECTILE, RenderNagaProjectile::new);
-        event.registerEntityRenderer(NetherEntities.FLYING_PIG.type(), RenderFlyingPig::new);
-        event.registerEntityRenderer(NetherEntities.JUNGLE_SKELETON.type(), RenderJungleSkeleton::new);
-        event.registerEntityRenderer(NetherEntities.SKULL.type(), RenderSkull::new);
+        BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.FIREFLY.type(), RenderFirefly::new);
+        BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.HYDROGEN_JELLYFISH.type(), RenderHydrogenJellyfish::new);
+        BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.NAGA.type(), RenderNaga::new);
+        BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.NAGA_PROJECTILE, RenderNagaProjectile::new);
+        BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.FLYING_PIG.type(), RenderFlyingPig::new);
+        BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.JUNGLE_SKELETON.type(), RenderJungleSkeleton::new);
+        BaseBlockEntityRenders.registerEntityRenderer(event, NetherEntities.SKULL.type(), RenderSkull::new);
     }
 
     @SubscribeEvent

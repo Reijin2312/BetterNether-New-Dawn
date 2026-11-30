@@ -8,7 +8,7 @@ import org.betterx.betternether.registry.NetherBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class BlockInkBush extends BlockCommonPlant implements SurvivesOnNetherGround, BehaviourPlant {
     public BlockInkBush() {
         super(BehaviourBuilders.createPlant(MapColor.COLOR_BLACK)
-                               .sound(SoundType.CROP)
+                               .sound(BlockSoundSets.CROP)
                                .noOcclusion()
         );
     }

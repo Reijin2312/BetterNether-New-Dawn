@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +39,7 @@ public class BlockLucisMushroom extends BlockBaseNotFull implements AddMineableA
                 .createWalkablePlant(MapColor.COLOR_YELLOW)
                 .lightLevel((bs) -> 15)
                 .requiresCorrectToolForDrops()
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
                 .strength(1F)
         );
         this.setRenderLayer(BNRenderLayer.CUTOUT);

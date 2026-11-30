@@ -22,7 +22,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -90,7 +90,8 @@ public class BlockEggPlant extends BlockCommonPlant implements SurvivesOnNetherG
             double py = pos.getY() + 0.125;
             double pz = pos.getZ() + 0.5;
             if (world.isClientSide()) {
-                world.playLocalSound(px, py, pz, SoundType.WART_BLOCK.getBreakSound(), SoundSource.BLOCKS, 1, 1, false);
+                Blocks.NETHER_WART_BLOCK.defaultBlockState().getSounds(world).breakSound().ifPresent(sound ->
+                        world.playLocalSound(px, py, pz, sound.value(), SoundSource.BLOCKS, 1, 1, false));
                 BlockParticleOption effect = new BlockParticleOption(ParticleTypes.BLOCK, state);
                 RandomSource random = world.getRandom();
                 for (int i = 0; i < 24; i++)

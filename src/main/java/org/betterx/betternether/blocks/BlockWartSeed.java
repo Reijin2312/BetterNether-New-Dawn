@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
@@ -46,7 +47,7 @@ public class BlockWartSeed extends BlockBaseNotFull implements BonemealableBlock
     public BlockWartSeed() {
         super(Materials.NETHER_SAPLING
                 .mapColor(MapColor.TERRACOTTA_RED)
-                .sound(SoundType.WART_BLOCK)
+                .sound(BlockSoundSets.WART_BLOCK)
                 .strength(1F)
         );
         this.registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.UP));

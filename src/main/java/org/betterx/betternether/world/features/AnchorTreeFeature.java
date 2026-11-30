@@ -175,7 +175,7 @@ public class AnchorTreeFeature extends ContextFeature implements GrowableFeature
 
         // Roughly one cluster per 8 blocks of trunk, so a tall tree is not decorated as sparsely as a
         // short one, with a floor that keeps a minimum-height tree from looking bare.
-        final int count = Mth.clamp(span / 8, 4, 48);
+        final int count = Math.clamp(span / 8, 4, 48);
         for (int i = 0; i < count; i++) {
             // One band per cluster, top to bottom, so the foliage is distributed over the trunk's height.
             final int from = canopy.size() * i / count;
@@ -511,7 +511,7 @@ public class AnchorTreeFeature extends ContextFeature implements GrowableFeature
     }
 
     private double lcos(double mix) {
-        return Mth.clamp(0.5 - Math.cos(mix * Math.PI) * 0.5, 0, 1);
+        return Math.clamp(0.5 - Math.cos(mix * Math.PI) * 0.5, 0, 1);
     }
 
     private List<BlockPos> line(BlockPos start, BlockPos end, int count, RandomSource random, double range) {

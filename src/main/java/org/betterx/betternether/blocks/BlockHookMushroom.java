@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -22,7 +22,7 @@ public class BlockHookMushroom extends BaseBlockMold implements SurvivesOnNether
     public BlockHookMushroom() {
         super(Materials.makeNetherGrass(MapColor.COLOR_PINK)
                        .lightLevel(s -> 13)
-                       .sound(SoundType.CROP)
+                       .sound(BlockSoundSets.CROP)
         );
     }
 

@@ -230,7 +230,7 @@ public class OldWillowTree extends NonOverlappingFeature<NaturalTreeConfiguratio
 
             POS.set(Math.round(px), Math.round(py), Math.round(pz));
             double delta = POS.getY() - startY;
-            sphere(POS, Mth.clamp(2.3 - Math.abs(delta) * (delta > 0 ? 0.1 : 0.3), 0.5, 2.3), context);
+            sphere(POS, Math.clamp(2.3 - Math.abs(delta) * (delta > 0 ? 0.1 : 0.3), 0.5, 2.3), context);
         }
     }
 

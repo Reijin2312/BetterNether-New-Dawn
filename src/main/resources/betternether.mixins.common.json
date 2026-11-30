@@ -13,6 +13,7 @@
     "DeltaFeatureMixin",
     "LightningRodBlockMixin",
     "LiquidBlockMixin",
+    "LivingEntityEffectMixin",
     "LootTableBuilderAccessor",
     "MapMixin",
     "MapStateMixin",

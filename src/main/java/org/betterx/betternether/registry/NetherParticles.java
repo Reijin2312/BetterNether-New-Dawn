@@ -8,7 +8,8 @@ import org.betterx.betternether.particles.BNParticleProvider;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import org.betterx.bclib.particles.ParticleFactoryRegistry;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 public class NetherParticles {
@@ -76,18 +77,18 @@ public class NetherParticles {
         );
     }
 
-    public static void registerProviders(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(BLUE_DRIPPING_OBSIDIAN_TEAR, BNParticleProvider.ObsidianTearHangProvider::new);
-        event.registerSpriteSet(BLUE_FALLING_OBSIDIAN_TEAR, BNParticleProvider.ObsidianTearFallProvider::new);
-        event.registerSpriteSet(BLUE_LANDING_OBSIDIAN_TEAR, BNParticleProvider.ObsidianTearLandProvider::new);
+    public static void registerProviders(RegisterEvent event) {
+        ParticleFactoryRegistry.registerSpriteSet(event, BLUE_DRIPPING_OBSIDIAN_TEAR, BNParticleProvider.ObsidianTearHangProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, BLUE_FALLING_OBSIDIAN_TEAR, BNParticleProvider.ObsidianTearFallProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, BLUE_LANDING_OBSIDIAN_TEAR, BNParticleProvider.ObsidianTearLandProvider::new);
 
-        event.registerSpriteSet(BLUE_DRIPPING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianWeepHangProvider::new);
-        event.registerSpriteSet(BLUE_FALLING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianWeepFallProvider::new);
-        event.registerSpriteSet(BLUE_LANDING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianWeepLandProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, BLUE_DRIPPING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianWeepHangProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, BLUE_FALLING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianWeepFallProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, BLUE_LANDING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianWeepLandProvider::new);
 
-        event.registerSpriteSet(DRIPPING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianVanillaWeepHangProvider::new);
-        event.registerSpriteSet(FALLING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianVanillaWeepFallProvider::new);
-        event.registerSpriteSet(LANDING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianVanillaWeepLandProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, DRIPPING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianVanillaWeepHangProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, FALLING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianVanillaWeepFallProvider::new);
+        ParticleFactoryRegistry.registerSpriteSet(event, LANDING_OBSIDIAN_WEEP, BNParticleProvider.ObsidianVanillaWeepLandProvider::new);
     }
 
     public static SimpleParticleType getBlueDrippingObsidianWeep() {

@@ -7,6 +7,7 @@ import org.betterx.betternether.registry.NetherParticles;
 import org.betterx.bclib.client.render.BoatModelManager;
 import org.betterx.bclib.items.boat.BoatTypeOverride;
 
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.model.object.boat.RaftModel;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -18,7 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @EventBusSubscriber(modid = BetterNether.MOD_ID, value = Dist.CLIENT)
 public final class BetterNetherClient {
@@ -36,8 +37,10 @@ public final class BetterNetherClient {
     }
 
     @SubscribeEvent
-    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-        NetherParticles.registerProviders(event);
+    public static void registerParticleProviders(RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.PARTICLE_PROVIDER)) {
+            NetherParticles.registerProviders(event);
+        }
     }
 
     @SubscribeEvent

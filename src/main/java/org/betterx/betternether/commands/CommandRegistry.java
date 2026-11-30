@@ -8,7 +8,7 @@ import org.betterx.wover.state.api.WorldState;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -19,7 +19,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
+import com.mojang.brigadier.StringReader;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -89,33 +93,33 @@ public class CommandRegistry {
             Commands.CommandSelection commandSelection
     ) {
         LiteralArgumentBuilder<CommandSourceStack> bnContext = Commands.literal("bn")
-                                                                       .requires(Commands.hasPermission(Commands.LEVEL_OWNERS));
+                                                                       .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)));
 
         bnContext = PlaceCommand.register(bnContext);
         dispatcher.register(
                 bnContext
                         .then(Commands.literal("test_place")
-                                      .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
+                                      .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                                       .executes(ctx -> testPlace(ctx))
                         )
                         .then(Commands.literal("find_surface")
-                                      .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
+                                      .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                                       .executes(ctx -> findSurface(ctx))
                         )
                         .then(Commands.literal("tpnext")
-                                      .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
+                                      .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                                       .executes(ctx -> teleportToNextBiome(ctx))
                         )
                         .then(Commands.literal("place_all")
-                                      .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
+                                      .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                                       .executes(ctx -> placeAllBlocks(ctx))
                         )
                         .then(Commands.literal("place_matching")
-                                      .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
-                                      .then(Commands.argument("type", StringArgumentType.string())
+                                      .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
+                                      .then(Commands.argument("type", StringArgument.string())
                                                     .executes(ctx -> placeMatchingBlocks(
                                                             ctx,
-                                                            StringArgumentType.getString(
+                                                            StringArgument.getString(
                                                                     ctx,
                                                                     "type"
                                                             )
@@ -191,27 +195,6 @@ public class CommandRegistry {
             Vector3d targetPlayerPos = new Vector3d(target.getX() + 0.5, target.getY() - 1, target.getZ() + 0.5);
 
             player.teleportTo(targetPlayerPos.x, targetPlayerPos.y, targetPlayerPos.z);
-            ResourceOrTagKeyArgument.Result result = new ResourceOrTagKeyArgument.Result() {
-                @Override
-                public Either<ResourceKey, TagKey> unwrap() {
-                    return Either.left(biome);
-                }
-
-                @Override
-                public Optional<ResourceOrTagKeyArgument.Result> cast(ResourceKey resourceKey) {
-                    return Optional.empty();
-                }
-
-                @Override
-                public String asPrintable() {
-                    return biomeName;
-                }
-
-                @Override
-                public boolean test(Object o) {
-                    return false;
-                }
-            };
             ResourceKey<Biome> a = biome;
             if (WorldState.allStageRegistryAccess() != null) {
                 Stopwatch stopwatch = Stopwatch.createStarted();
@@ -220,6 +203,8 @@ public class CommandRegistry {
                                             .get(a)
                                             .orElseThrow();
                 stopwatch.stop();
+                var result = new ResourceOrTagArgument(Registries.BIOME)
+                        .parse(new StringReader(a.identifier().toString()), ParseContext.of(source));
                 return LocateCommand.showLocateResult(
                         source,
                         result,

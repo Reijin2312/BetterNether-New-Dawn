@@ -108,7 +108,7 @@ public class RubyFire {
                     popExperience(level, blockPos, xpDrop);
                 }
                 convertedDrops.get().forEach(itemStack -> Block.popResource(level, blockPos, itemStack));
-                brokenBlock.spawnAfterBreak(level, blockPos, breakingItem, true);
+                brokenBlock.spawnAfterBreak(level, blockPos, breakingItem, true, player);
                 convertedDrops.get().clear();
                 return true;
             }

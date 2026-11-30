@@ -1,0 +1,7 @@
+{
+  "break_sound": "minecraft:block.netherrack.break",
+  "step_sound": "minecraft:block.wart_block.step",
+  "place_sound": "minecraft:block.netherrack.place",
+  "hit_sound": "minecraft:block.netherrack.hit",
+  "fall_sound": "minecraft:block.netherrack.fall"
+}
