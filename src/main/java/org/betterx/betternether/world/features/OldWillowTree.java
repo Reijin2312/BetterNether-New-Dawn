@@ -13,7 +13,6 @@ import org.betterx.wover.feature.api.features.GrowableFeature;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -230,7 +229,7 @@ public class OldWillowTree extends NonOverlappingFeature<NaturalTreeConfiguratio
 
             POS.set(Math.round(px), Math.round(py), Math.round(pz));
             double delta = POS.getY() - startY;
-            sphere(POS, Mth.clamp(2.3 - Math.abs(delta) * (delta > 0 ? 0.1 : 0.3), 0.5, 2.3), context);
+            sphere(POS, Math.clamp(2.3 - Math.abs(delta) * (delta > 0 ? 0.1 : 0.3), 0.5, 2.3), context);
         }
     }
 

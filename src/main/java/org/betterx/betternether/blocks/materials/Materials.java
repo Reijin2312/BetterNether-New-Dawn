@@ -2,20 +2,20 @@ package org.betterx.betternether.blocks.materials;
 
 import org.betterx.bclib.behaviours.BehaviourBuilders;
 
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public class Materials {
     public static final BlockBehaviour.Properties NETHER_GRASS = BehaviourBuilders.createGrass(MapColor.GRASS);
     public static final BlockBehaviour.Properties NETHER_SAPLING = BehaviourBuilders.createPlant().randomTicks()
-                                                                                    .sound(SoundType.CROP)
+                                                                                    .sound(BlockSoundSets.CROP)
                                                                                     .noCollision()
                                                                                     .noOcclusion();
 
     public static final BlockBehaviour.Properties NETHER_PLANT = BehaviourBuilders
             .createPlant()
-            .sound(SoundType.CROP)
+            .sound(BlockSoundSets.CROP)
             .noOcclusion()
             .noCollision();
 

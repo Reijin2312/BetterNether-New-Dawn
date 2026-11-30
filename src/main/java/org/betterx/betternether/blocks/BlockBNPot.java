@@ -58,7 +58,7 @@ public abstract class BlockBNPot extends BlockBaseNotFull {
                         pos.getX() + 0.5,
                         pos.getY() + 1.5,
                         pos.getZ() + 0.5,
-                        SoundEvents.CROP_PLANTED,
+                        SoundEvents.CROP_PLANTED.value(),
                         SoundSource.BLOCKS,
                         0.8F,
                         1.0F,

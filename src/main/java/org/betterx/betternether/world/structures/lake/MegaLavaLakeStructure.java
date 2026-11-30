@@ -8,7 +8,7 @@ import org.betterx.wover.structure.api.structures.StructurePlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -132,7 +132,7 @@ public class MegaLavaLakeStructure extends Structure {
             final NoiseColumn noise = generator.getBaseColumn(
                     column.getX(), column.getZ(), context.heightAccessor(), context.randomState()
             );
-            if (noise.getBlock(probeY).isAir()) {
+            if (noise.isEmpty(probeY)) {
                 return Optional.empty();
             }
         }

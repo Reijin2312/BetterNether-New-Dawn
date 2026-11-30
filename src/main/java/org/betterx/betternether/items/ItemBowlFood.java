@@ -6,7 +6,6 @@ import org.betterx.betternether.blocks.BlockStalagnateBowl;
 import org.betterx.betternether.registry.NetherBlocks;
 import org.betterx.betternether.registry.NetherItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,16 +46,16 @@ public class ItemBowlFood extends Item {
             if (!context.getPlayer().isCreative()) {
                 context.getPlayer().getMainHandItem().shrink(1);
             }
-            world.playLocalSound(
+            net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState().getSounds(world).placeSound().ifPresent(sound -> world.playLocalSound(
                     pos.getX() + 0.5,
                     pos.getY() + 0.25,
                     pos.getZ() + 0.5,
-                    SoundEvents.WOOD_PLACE,
+                    sound.value(),
                     SoundSource.BLOCKS,
                     0.8F,
                     1.0F,
                     true
-            );
+            ));
             return InteractionResult.CONSUME;
         }
         return super.useOn(context);

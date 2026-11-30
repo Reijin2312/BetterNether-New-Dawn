@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public class RenderSkull extends MobRenderer<EntitySkull, ModelSkull.SkullRenderState, ModelSkull> {
     private static final Identifier TEXTURE = BetterNether.C.mk(
@@ -46,7 +45,7 @@ public class RenderSkull extends MobRenderer<EntitySkull, ModelSkull.SkullRender
 
     @Override
     protected int getBlockLightLevel(EntitySkull entity, BlockPos pos) {
-        return Mth.clamp(super.getBlockLightLevel(entity, pos), 7, 15);
+        return Math.clamp(super.getBlockLightLevel(entity, pos), 7, 15);
     }
 
     @Override

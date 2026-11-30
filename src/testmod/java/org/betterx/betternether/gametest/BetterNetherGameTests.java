@@ -1,6 +1,7 @@
 package org.betterx.betternether.gametest;
 
 import org.betterx.betternether.registry.NetherItems;
+import org.betterx.wover.structure.api.structures.StructurePlacement;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -18,11 +19,25 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 
 import java.util.List;
 
 public final class BetterNetherGameTests implements ModInitializer {
     private static final BlockPos POS = new BlockPos(1, 1, 1);
+
+    @GameTest
+    public void structurePlacementDistinguishesSolidAirAndLava(GameTestHelper helper) {
+        NoiseColumn column = new NoiseColumn(0, 8);
+        column.setSolid(3);
+        column.setFluid(4, Blocks.LAVA.defaultBlockState());
+
+        helper.assertTrue(StructurePlacement.sampleBlock(column, 3).isSolid(), "Solid noise terrain was not recognized");
+        helper.assertTrue(StructurePlacement.sampleBlock(column, 4).is(Blocks.LAVA), "Lava in the noise column was lost");
+        helper.assertTrue(StructurePlacement.sampleBlock(column, 5).isAir(), "Empty noise terrain was not recognized");
+        helper.assertTrue(StructurePlacement.sampleBlock(column, -1).isAir(), "Below-column samples must remain air");
+        helper.succeed();
+    }
 
     @GameTest
     public void novemberBalanceResourcesArePackaged(GameTestHelper helper) {

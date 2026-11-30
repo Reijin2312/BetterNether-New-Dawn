@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -35,7 +35,7 @@ public class BlockEyeballSmall extends BlockEyeBase implements BlockLootProvider
     public BlockEyeballSmall() {
         super(Materials.NETHER_PLANT
                 .mapColor(MapColor.COLOR_BROWN)
-                .sound(SoundType.SLIME_BLOCK)
+                .sound(BlockSoundSets.SLIME_BLOCK)
                 .strength(0.5F, 0.5F)
         );
     }

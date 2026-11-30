@@ -10,11 +10,12 @@ import org.betterx.wover.tag.api.event.context.TagBootstrapContext;
 import org.betterx.wover.tag.api.predefined.CommonBlockTags;
 
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RedStoneOreBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
@@ -30,10 +31,10 @@ public class RedstoneOreBlock extends RedStoneOreBlock implements RuntimeBlockMo
     private final int maxCount;
 
     public RedstoneOreBlock() {
-        super(BehaviourBuilders.createStone(MapColor.COLOR_RED)
+        super(UniformInt.of(1, 5), BehaviourBuilders.createStone(MapColor.COLOR_RED)
                                .strength(3, 5)
                                .requiresCorrectToolForDrops()
-                               .sound(SoundType.NETHERRACK)
+                               .sound(BlockSoundSets.NETHERRACK)
                                .randomTicks()
                                .lightLevel(litBlockEmission(9)));
 

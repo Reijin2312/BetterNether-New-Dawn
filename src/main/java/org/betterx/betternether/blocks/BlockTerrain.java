@@ -14,12 +14,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealSource;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -31,12 +31,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class BlockTerrain extends BlockBase implements BlockTagProvider, BonemealNyliumLike, BehaviourStone, BlockLootProvider {
     protected BonemealAPI.FeatureProvider vegetationFeature;
-    public static final SoundType TERRAIN_SOUND = new SoundType(1.0F, 1.0F,
-            SoundEvents.NETHERRACK_BREAK,
-            SoundEvents.WART_BLOCK_STEP,
-            SoundEvents.NETHERRACK_PLACE,
-            SoundEvents.NETHERRACK_HIT,
-            SoundEvents.NETHERRACK_FALL
+    public static final ResourceKey<BlockSoundSet> TERRAIN_SOUND = ResourceKey.create(
+            Registries.BLOCK_SOUND_SET,
+            Identifier.fromNamespaceAndPath("betternether", "terrain")
     );
 
     public BlockTerrain() {

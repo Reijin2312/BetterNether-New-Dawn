@@ -21,7 +21,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
@@ -33,7 +33,7 @@ public class BlockEyeball extends BlockEyeBase implements BlockLootProvider {
     public BlockEyeball() {
         super(Materials.NETHER_PLANT
                 .mapColor(MapColor.COLOR_BROWN)
-                .sound(SoundType.SLIME_BLOCK)
+                .sound(BlockSoundSets.SLIME_BLOCK)
                 .strength(0.5F, 0.5F)
                 .randomTicks()
         );

@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import org.betterx.bclib.registry.BaseBlockEntityRenders;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderRegistry {
@@ -29,13 +29,13 @@ public class EntityRenderRegistry {
     }
 
     public static void register() {
-        EntityRendererRegistry.register(NetherEntities.FIREFLY.type(), RenderFirefly::new);
-        EntityRendererRegistry.register(NetherEntities.HYDROGEN_JELLYFISH.type(), RenderHydrogenJellyfish::new);
-        EntityRendererRegistry.register(NetherEntities.NAGA.type(), RenderNaga::new);
-        EntityRendererRegistry.register(NetherEntities.NAGA_PROJECTILE, RenderNagaProjectile::new);
-        EntityRendererRegistry.register(NetherEntities.FLYING_PIG.type(), RenderFlyingPig::new);
-        EntityRendererRegistry.register(NetherEntities.JUNGLE_SKELETON.type(), RenderJungleSkeleton::new);
-        EntityRendererRegistry.register(NetherEntities.SKULL.type(), RenderSkull::new);
+        BaseBlockEntityRenders.registerEntityRenderer(NetherEntities.FIREFLY.type(), RenderFirefly::new);
+        BaseBlockEntityRenders.registerEntityRenderer(NetherEntities.HYDROGEN_JELLYFISH.type(), RenderHydrogenJellyfish::new);
+        BaseBlockEntityRenders.registerEntityRenderer(NetherEntities.NAGA.type(), RenderNaga::new);
+        BaseBlockEntityRenders.registerEntityRenderer(NetherEntities.NAGA_PROJECTILE, RenderNagaProjectile::new);
+        BaseBlockEntityRenders.registerEntityRenderer(NetherEntities.FLYING_PIG.type(), RenderFlyingPig::new);
+        BaseBlockEntityRenders.registerEntityRenderer(NetherEntities.JUNGLE_SKELETON.type(), RenderJungleSkeleton::new);
+        BaseBlockEntityRenders.registerEntityRenderer(NetherEntities.SKULL.type(), RenderSkull::new);
 
 
         ModelLayerRegistry.registerModelLayer(FIREFLY_MODEL, ModelEntityFirefly::getTexturedModelData);

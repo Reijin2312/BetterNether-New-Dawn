@@ -18,7 +18,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -28,7 +27,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -143,7 +142,7 @@ public class EntityFirefly extends DespawnableAnimal {
 
 
     @Override
-    protected void jumpInLiquid(TagKey<Fluid> fluid) {
+    protected void jumpInLiquid(java.util.List<net.minecraft.core.Holder<Fluid>> fluids) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.01D, 0.0D));
     }
 
@@ -159,7 +158,6 @@ public class EntityFirefly extends DespawnableAnimal {
 
     @Override
     protected void checkFallDamage(
-            double heightDifference,
             boolean onGround,
             @NotNull BlockState landedState,
             @NotNull BlockPos landedPosition
@@ -208,7 +206,7 @@ public class EntityFirefly extends DespawnableAnimal {
         return !this.onGround();
     }
 
-    class FreflyLookControl extends LookControl {
+    class FreflyLookControl extends StandardLookControl {
         FreflyLookControl(Mob entity) {
             super(entity);
         }

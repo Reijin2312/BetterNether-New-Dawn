@@ -183,7 +183,7 @@ public class AnchorTreeRootFeature extends ContextFeature {
     }
 
     private double lcos(double mix) {
-        return Mth.clamp(0.5 - Math.cos(mix * Math.PI) * 0.5, 0, 1);
+        return Math.clamp(0.5 - Math.cos(mix * Math.PI) * 0.5, 0, 1);
     }
 
     private List<BlockPos> lineParable(BlockPos start, BlockPos end, int count, RandomSource random, double range) {

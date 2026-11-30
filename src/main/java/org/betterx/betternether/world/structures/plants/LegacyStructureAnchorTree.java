@@ -198,7 +198,7 @@ public class LegacyStructureAnchorTree implements IStructure {
     }
 
     private double lcos(double mix) {
-        return Mth.clamp(0.5 - Math.cos(mix * Math.PI) * 0.5, 0, 1);
+        return Math.clamp(0.5 - Math.cos(mix * Math.PI) * 0.5, 0, 1);
     }
 
     private List<BlockPos> line(BlockPos start, BlockPos end, int count, RandomSource random, double range) {

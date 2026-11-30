@@ -10,8 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -69,11 +67,6 @@ public class EntityNaga extends Monster implements RangedAttackMob, Enemy {
                 MHelper.randRange(3F, 5F, random),
                 MHelper.randRange(0.75F, 1.25F, random)
         );
-    }
-
-    @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
-        return effect.getEffect() != MobEffects.WITHER && super.canBeAffected(effect);
     }
 
     @Override

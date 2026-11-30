@@ -11,6 +11,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
@@ -40,10 +43,10 @@ public class BlockPlantWall extends BlockBaseNotFull implements BehaviourPlant, 
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     public BlockPlantWall(MapColor color) {
-        this(color, SoundType.GRASS);
+        this(color, BlockSoundSets.GRASS);
     }
 
-    public BlockPlantWall(MapColor color, SoundType sound) {
+    public BlockPlantWall(MapColor color, ResourceKey<BlockSoundSet> sound) {
         super(Materials.makeNetherGrass(color).sound(sound).offsetType(OffsetType.NONE));
         this.setRenderLayer(BNRenderLayer.CUTOUT);
     }

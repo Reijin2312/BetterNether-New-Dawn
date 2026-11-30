@@ -11,7 +11,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -73,7 +72,7 @@ public class EntityHydrogenJellyfish extends DespawnableAnimal {
     }
 
     @Override
-    protected void jumpInLiquid(TagKey<Fluid> fluid) {
+    protected void jumpInLiquid(java.util.List<net.minecraft.core.Holder<Fluid>> fluids) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.01D, 0.0D));
     }
 
@@ -223,7 +222,6 @@ public class EntityHydrogenJellyfish extends DespawnableAnimal {
 
     @Override
     protected void checkFallDamage(
-            double heightDifference,
             boolean onGround,
             BlockState landedState,
             BlockPos landedPosition

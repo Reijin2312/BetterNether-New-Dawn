@@ -145,7 +145,7 @@ public class CityStructure extends Structure {
         final int px = cPos.getBlockX(8);
         final int pz = cPos.getBlockZ(8);
         final int y = chunkGenerator instanceof FlatLevelSource
-                ? chunkGenerator.getBaseHeight(px, pz, Types.WORLD_SURFACE, heightAccessor, context.randomState())
+                ? chunkGenerator.getFirstFreeHeight(px, pz, Types.WORLD_SURFACE, heightAccessor, context.randomState())
                 : DEFAULT_HEIGHT;
         final BlockPos center = new BlockPos(px, y, pz);
         return center;
@@ -236,7 +236,7 @@ public class CityStructure extends Structure {
                         final StructureStart start = level
                                 .getChunk(startChunk.x(), startChunk.z(), ChunkStatus.STRUCTURE_STARTS)
                                 .getStartForStructure(entry.getKey());
-                        if (start == null || !start.isValid() || !seen.add(start)) continue;
+                        if (start == null || start.getPieces().isEmpty() || !seen.add(start)) continue;
                         for (StructurePiece piece : start.getPieces()) {
                             if ((includeCave || piece instanceof CityPiece)
                                     && piece.getBoundingBox().intersects(reachable)) return true;

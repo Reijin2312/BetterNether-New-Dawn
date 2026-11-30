@@ -44,8 +44,8 @@ public class AvoidNetherCity implements PlacementFilter {
     @Override
     public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos origin) {
         return includeCave
-                ? !CityStructure.cityWithin(context.getLevel(), origin, reach)
-                : !CityStructure.buildingsWithin(context.getLevel(), origin, reach);
+                ? !CityStructure.cityWithin(context.level(), origin, reach)
+                : !CityStructure.buildingsWithin(context.level(), origin, reach);
     }
 
     @Override

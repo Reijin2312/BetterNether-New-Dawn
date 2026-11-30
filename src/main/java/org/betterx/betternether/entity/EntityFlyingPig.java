@@ -165,17 +165,17 @@ public class EntityFlyingPig extends DespawnableAnimal {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return getClassicPigSoundSet().hurtSound().value();
+        return getClassicPigSoundSet().hurtSound().map(net.minecraft.core.Holder::value).orElse(null);
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return getClassicPigSoundSet().deathSound().value();
+        return getClassicPigSoundSet().deathSound().map(net.minecraft.core.Holder::value).orElse(null);
     }
 
     @Override
     public SoundEvent getAmbientSound() {
-        return getClassicPigSoundSet().ambientSound().value();
+        return getClassicPigSoundSet().ambientSound().map(net.minecraft.core.Holder::value).orElse(null);
     }
 
     @Override
@@ -203,7 +203,6 @@ public class EntityFlyingPig extends DespawnableAnimal {
 
     @Override
     protected void checkFallDamage(
-            double heightDifference,
             boolean onGround,
             BlockState landedState,
             BlockPos landedPosition

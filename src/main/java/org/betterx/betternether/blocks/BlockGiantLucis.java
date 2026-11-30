@@ -10,7 +10,7 @@ import org.betterx.wover.loot.api.LootLookupProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.HugeMushroomBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -28,7 +28,7 @@ public class BlockGiantLucis extends HugeMushroomBlock implements AddMineableAxe
                 .createWalkablePlant(MapColor.COLOR_YELLOW)
                 .requiresCorrectToolForDrops()
                 .lightLevel((bs) -> 15)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
                 .strength(1F));
     }
 
