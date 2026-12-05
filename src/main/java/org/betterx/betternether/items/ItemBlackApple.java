@@ -4,7 +4,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -15,9 +14,7 @@ public class ItemBlackApple extends Item {
                                                                                  .build();
 
     public ItemBlackApple() {
-        super(new Item.Properties()
-                .food(BLACK_APPLE)
-                .food(Foods.APPLE));
+        super(new Item.Properties().food(BLACK_APPLE));
     }
 
     @Override
