@@ -5,6 +5,7 @@ import org.betterx.betternether.commands.CommandRegistry;
 import org.betterx.betternether.config.Config;
 import org.betterx.betternether.config.Configs;
 import org.betterx.betternether.loot.BNLoot;
+import org.betterx.betternether.menu.NetherBrewingStandMenu;
 import org.betterx.betternether.registry.*;
 import org.betterx.betternether.registry.features.configured.NetherVegetation;
 import org.betterx.betternether.tab.BECreativeTabs;
@@ -42,6 +43,7 @@ public class BetterNether {
         NetherItems.getItemRegistry();
         modBus.addListener(SoundsRegistry::register);
         modBus.addListener(RegisterEvent.class, NetherGameRules::register);
+        modBus.addListener(NetherBrewingStandMenu::register);
         modBus.addListener(RegisterEvent.class, NetherEntities::onRegister);
         modBus.addListener(RegisterEvent.class, NetherParticles::onRegister);
         modBus.addListener(RegisterEvent.class, NetherPoiTypes::onRegister);
