@@ -1,10 +1,21 @@
 package org.betterx.betternether.gametest;
 
-import org.betterx.betternether.registry.NetherBlocks;
-import org.betterx.betternether.registry.NetherTags;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.Container;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Item;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInstance;
@@ -24,19 +35,54 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "betternether")
 public final class BetterNetherGameTests {
     private static final String TEMPLATE = "altar_01";
+    private static final BlockPos POS = new BlockPos(1, 1, 1);
 
     private BetterNetherGameTests() {
     }
 
     @SubscribeEvent
     public static void registerGameTests(RegisterGameTestsEvent event) {
+        // The direct server fixtures are not serializable over the client connection.
+        if (System.getProperty("betterx.clientGameTest.result") != null) return;
         Holder<TestEnvironmentDefinition> environment = event.registerEnvironment(
                 id("upstream_regressions"), new TestEnvironmentDefinition.AllOf());
         TestData<Holder<TestEnvironmentDefinition>> data = new TestData<>(environment, id(TEMPLATE), 200, 0, true);
         event.registerTest(id("november_balance_resources_are_packaged"),
                 new DirectTestInstance(data, BetterNetherGameTests::novemberBalanceResourcesArePackaged));
-        event.registerTest(id("furnaces_are_common_workstations"),
-                new DirectTestInstance(data, BetterNetherGameTests::furnacesAreCommonWorkstations));
+        event.registerTest(id("corrected_loot_tables_produce_drops"),
+                new DirectTestInstance(data, BetterNetherGameTests::correctedLootTablesProduceDrops));
+        event.registerTest(id("corrected_vanilla_and_mod_tags_are_loaded"),
+                new DirectTestInstance(data, BetterNetherGameTests::correctedVanillaAndModTagsAreLoaded));
+        event.registerTest(id("rubeus_leaves_use_vanilla_decay_state"),
+                new DirectTestInstance(data, BetterNetherGameTests::rubeusLeavesUseVanillaDecayState));
+        event.registerTest(id("support_sensitive_plants_reject_air"),
+                new DirectTestInstance(data, BetterNetherGameTests::supportSensitivePlantsRejectAir));
+        event.registerTest(id("armor_keeps_configured_durability"),
+                new DirectTestInstance(data, BetterNetherGameTests::armorKeepsConfiguredDurability));
+        event.registerTest(id("wooden_chests_transfer_items_through_hoppers"),
+                new DirectTestInstance(data, BetterNetherGameTests::woodenChestsTransferItemsThroughHoppers));
+        event.registerTest(id("standard_recipes_match_and_produce_output"),
+                new DirectTestInstance(data, BetterNetherContentGameTests::everyEnabledStandardRecipeMatchesAndProducesOutput));
+        event.registerTest(id("packaged_structure_templates_load"),
+                new DirectTestInstance(data, BetterNetherContentGameTests::everyPackagedStructureTemplateLoads));
+        event.registerTest(id("all_six_fire_bowls_light_and_extinguish"),
+                new DirectTestInstance(data, BetterNetherSurvivalGameTests::allSixFireBowlsLightAndExtinguish));
+        event.registerTest(id("black_apple_and_soul_lily_grow_on_their_own_soil"),
+                new DirectTestInstance(data, BetterNetherSurvivalGameTests::blackAppleAndSoulLilyGrowOnTheirOwnSoil));
+        event.registerTest(id("all_three_stalagnate_dishes_can_be_placed_and_recovered"),
+                new DirectTestInstance(data, BetterNetherSurvivalGameTests::allThreeStalagnateDishesCanBePlacedAndRecovered));
+        event.registerTest(id("ruby_fire_smelts_mined_iron_ore"),
+                new DirectTestInstance(data, BetterNetherSurvivalGameTests::rubyFireSmeltsMinedIronOre));
+        event.registerTest(id("silk_touch_takes_priority_over_ruby_fire"),
+                new DirectTestInstance(data, BetterNetherSurvivalGameTests::silkTouchTakesPriorityOverRubyFire));
+        event.registerTest(id("black_apple_restores_hunger_and_grants_regeneration"),
+                new DirectTestInstance(data, BetterNetherSurvivalGameTests::blackAppleRestoresHungerAndGrantsRegeneration));
+        event.registerTest(id("warted_flying_pig_drops_wart_once"),
+                new DirectTestInstance(data, BetterNetherGameTests::wartedFlyingPigDropsWartOnce));
+        event.registerTest(id("dimension_uses_multiple_mod_biomes"),
+                new DirectTestInstance(data, BetterNetherGameTests::dimensionUsesMultipleModBiomes));
+        event.registerTest(id("packaged_recipes_and_loot_tables_load"),
+                new DirectTestInstance(data, BetterNetherGameTests::packagedRecipesAndLootTablesLoad));
     }
 
     private static void novemberBalanceResourcesArePackaged(GameTestHelper helper) {
@@ -56,18 +102,99 @@ public final class BetterNetherGameTests {
         helper.succeed();
     }
 
-    private static void furnacesAreCommonWorkstations(GameTestHelper helper) {
-        for (var furnace : List.of(
-                NetherBlocks.BLACKSTONE_FURNACE,
-                NetherBlocks.BASALT_FURNACE,
-                NetherBlocks.NETHERRACK_FURNACE
+    private static void correctedLootTablesProduceDrops(GameTestHelper helper) {
+        List<String> vines = List.of("black_vine", "blooming_vine", "gloomsculk_vine");
+        for (String id : List.of(
+                "black_vine", "blooming_vine", "gloomsculk_vine", "bone_cincinnasite_door",
+                "bone_reed_door", "gloomwood_transition_planks", "moss_cover",
+                "soul_lily_sapling", "whispering_gourd_lantern"
         )) {
-            helper.assertTrue(
-                    furnace.defaultBlockState().is(NetherTags.FURNACES),
-                    "Furnace is missing from c:player_workstations/furnaces: " + furnace
+            Block block = block(id);
+            helper.setBlock(POS.below(), Blocks.NETHERRACK);
+            helper.setBlock(POS, block.defaultBlockState());
+            List<ItemStack> drops = Block.getDrops(
+                    block.defaultBlockState(), helper.getLevel(), helper.absolutePos(POS), null, null,
+                    new ItemStack(vines.contains(id) ? Items.DIAMOND_HOE : Items.SHEARS)
             );
+            helper.assertTrue(!drops.isEmpty(), id + " produced no drops through its live loot table");
         }
         helper.succeed();
+    }
+
+    private static void correctedVanillaAndModTagsAreLoaded(GameTestHelper helper) {
+        assertTagged(helper, "brick_pot", "minecraft", "flower_pots");
+        assertTagged(helper, "cincinnasite_pot", "minecraft", "flower_pots");
+        assertTagged(helper, "bone_button", "minecraft", "stone_buttons");
+        assertTagged(helper, "rubeus_bookshelf", "minecraft", "enchantment_power_provider");
+        assertTagged(helper, "rubeus_sapling", "minecraft", "washed_away_by_fluids");
+        assertTagged(helper, "blackstone_furnace", "c", "player_workstations/furnaces");
+        assertTagged(helper, "basalt_furnace", "c", "player_workstations/furnaces");
+        assertTagged(helper, "netherrack_furnace", "c", "player_workstations/furnaces");
+        helper.assertTrue(Blocks.CRIMSON_NYLIUM.defaultBlockState().is(tag("betternether", "nether_nylium")),
+                "vanilla crimson nylium is absent from BetterNether's soil tag");
+        helper.succeed();
+    }
+
+    private static void rubeusLeavesUseVanillaDecayState(GameTestHelper helper) {
+        BlockState state = block("rubeus_leaves").defaultBlockState();
+        helper.assertTrue(state.hasProperty(LeavesBlock.DISTANCE), "Rubeus leaves have no vanilla distance property");
+        helper.assertTrue(state.hasProperty(LeavesBlock.PERSISTENT), "Rubeus leaves have no vanilla persistent property");
+        helper.assertTrue(state.isRandomlyTicking(), "Rubeus leaves cannot run vanilla decay ticks");
+        helper.succeed();
+    }
+
+    private static void supportSensitivePlantsRejectAir(GameTestHelper helper) {
+        for (String id : List.of("red_mold", "potted_plant")) {
+            Block block = block(id);
+            helper.setBlock(POS.below(), Blocks.AIR);
+            helper.setBlock(POS, block.defaultBlockState());
+            helper.assertTrue(!block.defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(POS)),
+                    id + " survives with no supporting block");
+        }
+        Block cone = block("rubeus_cone");
+        helper.setBlock(POS.above(), Blocks.AIR);
+        helper.setBlock(POS, cone.defaultBlockState());
+        helper.assertTrue(!cone.defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(POS)),
+                "rubeus_cone survives with no ceiling support");
+        helper.succeed();
+    }
+
+    private static void armorKeepsConfiguredDurability(GameTestHelper helper) {
+        assertMaxDamage(helper, "cincinnasite_helmet", 176);
+        assertMaxDamage(helper, "cincinnasite_chestplate", 256);
+        assertMaxDamage(helper, "cincinnasite_leggings", 240);
+        assertMaxDamage(helper, "cincinnasite_boots", 208);
+        assertMaxDamage(helper, "nether_ruby_helmet", 396);
+        assertMaxDamage(helper, "nether_ruby_chestplate", 576);
+        assertMaxDamage(helper, "nether_ruby_leggings", 540);
+        assertMaxDamage(helper, "nether_ruby_boots", 468);
+        assertMaxDamage(helper, "flaming_ruby_helmet", 462);
+        assertMaxDamage(helper, "flaming_ruby_chestplate", 672);
+        assertMaxDamage(helper, "flaming_ruby_leggings", 630);
+        assertMaxDamage(helper, "flaming_ruby_boots", 546);
+        helper.succeed();
+    }
+
+    private static void assertMaxDamage(GameTestHelper helper, String path, int expected) {
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("betternether", path));
+        helper.assertTrue(item != Items.AIR, "Missing BetterNether item: " + path);
+        int actual = new ItemStack(item).getMaxDamage();
+        helper.assertTrue(actual == expected, path + " has durability " + actual + ", expected " + expected);
+    }
+
+    private static void assertTagged(GameTestHelper helper, String blockId, String namespace, String path) {
+        helper.assertTrue(block(blockId).defaultBlockState().is(tag(namespace, path)),
+                blockId + " is absent from #" + namespace + ":" + path);
+    }
+
+    private static TagKey<Block> tag(String namespace, String path) {
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(namespace, path));
+    }
+
+    private static Block block(String path) {
+        Block block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("betternether", path));
+        if (block == Blocks.AIR) throw new IllegalStateException("Missing BetterNether block: " + path);
+        return block;
     }
 
     private static void assertResource(GameTestHelper helper, String path, String expected) {
@@ -108,5 +235,101 @@ public final class BetterNetherGameTests {
         protected MutableComponent typeDescription() {
             return Component.literal("betternether upstream regression");
         }
+    }
+
+    public static void woodenChestsTransferItemsThroughHoppers(GameTestHelper helper) {
+        var chest = BuiltInRegistries.BLOCK.stream()
+                .filter(block -> BuiltInRegistries.BLOCK.getKey(block).toString().equals("betternether:stalagnate_chest"))
+                .findFirst().orElseThrow(() -> new AssertionError("Missing stalagnate_chest"));
+        var hopperPos = new BlockPos(1, 1, 1);
+        var sourcePos = hopperPos.above();
+        var destinationPos = hopperPos.below();
+        helper.setBlock(destinationPos, chest);
+        helper.setBlock(hopperPos, Blocks.HOPPER);
+        helper.setBlock(sourcePos, chest);
+        var level = helper.getLevel();
+        var source = level.getBlockEntity(helper.absolutePos(sourcePos));
+        var destination = level.getBlockEntity(helper.absolutePos(destinationPos));
+        helper.assertTrue(source instanceof Container && destination instanceof Container,
+                "Both wooden chests must have a container block entity");
+        var input = (Container) source;
+        var output = (Container) destination;
+        input.setItem(0, new ItemStack(Items.STICK, 3));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(input.isEmpty(), "Hopper did not extract all items from the wooden chest");
+            var stack = output.getItem(0);
+            helper.assertTrue(stack.is(Items.STICK) && stack.getCount() == 3,
+                    "Hopper did not insert exactly three sticks into the wooden chest");
+            var pos = helper.absolutePos(destinationPos);
+            var restored = BlockEntity.loadStatic(pos, level.getBlockState(pos),
+                    destination.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+            helper.assertTrue(restored instanceof Container, "Saved wooden chest did not load as a container");
+            var savedStack = ((Container) restored).getItem(0);
+            helper.assertTrue(savedStack.is(Items.STICK) && savedStack.getCount() == 3,
+                    "Wooden chest lost its inventory after saving and loading");
+        });
+    }
+
+    public static void wartedFlyingPigDropsWartOnce(GameTestHelper helper) {
+        var pos = new BlockPos(1, 1, 1);
+        var type = org.betterx.betternether.registry.NetherEntities.FLYING_PIG.type();
+        var pig = helper.spawn(type, pos);
+        pig.setWarted(true);
+        pig.setNoAi(true);
+        helper.hurt(pig, helper.getLevel().damageSources().genericKill(), 1000);
+        helper.succeedWhen(() -> {
+            var area = new net.minecraft.world.phys.AABB(helper.absolutePos(pos)).inflate(3);
+            var wartStacks = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    area, item -> item.getItem().is(Items.NETHER_WART));
+            helper.assertTrue(wartStacks.size() == 1, "Expected one wart item entity, got " + wartStacks.size());
+            int wartCount = wartStacks.getFirst().getItem().getCount();
+            helper.assertTrue(wartCount > 0 && wartCount <= 3, "Expected 1–3 nether wart, got " + wartCount);
+        });
+    }
+
+    public static void dimensionUsesMultipleModBiomes(GameTestHelper helper) {
+        var level = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        helper.assertTrue(level != null, "Missing Nether dimension");
+        var source = level.getChunkSource().getGenerator().getBiomeSource();
+        var sampler = level.getChunkSource().randomState().sampler();
+        var observed = new java.util.TreeSet<Identifier>();
+        for (int quartX = -512; quartX <= 512; quartX += 32) {
+            for (int quartZ = -512; quartZ <= 512; quartZ += 32) {
+                source.getNoiseBiome(quartX, 16, quartZ, sampler).unwrapKey().map(net.minecraft.resources.ResourceKey::identifier)
+                        .filter(id -> id.getNamespace().equals("betternether")).ifPresent(observed::add);
+            }
+        }
+        helper.assertTrue(observed.size() >= 3, "Expected distinct BetterNether biomes from the active generator, got " + observed);
+        org.slf4j.LoggerFactory.getLogger(BetterNetherGameTests.class).info("Active Nether biome resolver selected {} mod biomes", observed.size());
+        helper.succeed();
+    }
+
+    public static void packagedRecipesAndLootTablesLoad(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var recipes = net.minecraft.resources.FileToIdConverter.json("recipe");
+        var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
+                .filter(id -> id.getNamespace().equals("betternether"))
+                .map(recipes::fileToId)
+                .sorted()
+                .toList();
+        var lootTables = net.minecraft.resources.FileToIdConverter.registry(net.minecraft.core.registries.Registries.LOOT_TABLE);
+        var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
+                .filter(id -> id.getNamespace().equals("betternether"))
+                .map(lootTables::fileToId)
+                .sorted()
+                .toList();
+        if (recipeIds.isEmpty() || lootIds.isEmpty()) {
+            throw new AssertionError("Expected the mod's recipes and loot tables in the active data packs");
+        }
+        var loadedLoot = server.reloadableRegistries().lookup().lookupOrThrow(net.minecraft.core.registries.Registries.LOOT_TABLE);
+        var missingRecipes = recipeIds.stream().filter(id -> server.getRecipeManager().byKey(
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id)).isEmpty()).toList();
+        var missingLoot = lootIds.stream().filter(id -> loadedLoot.get(
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id)).isEmpty()).toList();
+        if (!missingRecipes.isEmpty() || !missingLoot.isEmpty()) {
+            throw new AssertionError("Packaged data failed to load. Recipes: " + missingRecipes + ", loot tables: " + missingLoot);
+        }
+        org.slf4j.LoggerFactory.getLogger(BetterNetherGameTests.class).info("Loaded all {} mod recipes and {} loot tables", recipeIds.size(), lootIds.size());
+        helper.succeed();
     }
 }
