@@ -1,5 +1,7 @@
 package org.betterx.betternether.gametest;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -135,5 +137,104 @@ public final class BetterNetherGameTests {
         Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("betternether", path));
         if (block == Blocks.AIR) throw new IllegalStateException("Missing BetterNether block: " + path);
         return block;
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void woodenChestsTransferItemsThroughHoppers(GameTestHelper helper) {
+        var chest = BuiltInRegistries.BLOCK.stream()
+                .filter(block -> BuiltInRegistries.BLOCK.getKey(block).toString().equals("betternether:stalagnate_chest"))
+                .findFirst().orElseThrow(() -> new AssertionError("Missing stalagnate_chest"));
+        var hopperPos = new BlockPos(1, 1, 1);
+        var sourcePos = hopperPos.above();
+        var destinationPos = hopperPos.below();
+        helper.setBlock(destinationPos, chest);
+        helper.setBlock(hopperPos, Blocks.HOPPER);
+        helper.setBlock(sourcePos, chest);
+        var level = helper.getLevel();
+        var source = level.getBlockEntity(helper.absolutePos(sourcePos));
+        var destination = level.getBlockEntity(helper.absolutePos(destinationPos));
+        helper.assertTrue(source instanceof Container && destination instanceof Container,
+                "Both wooden chests must have a container block entity");
+        var input = (Container) source;
+        var output = (Container) destination;
+        input.setItem(0, new ItemStack(Items.STICK, 3));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(input.isEmpty(), "Hopper did not extract all items from the wooden chest");
+            var stack = output.getItem(0);
+            helper.assertTrue(stack.is(Items.STICK) && stack.getCount() == 3,
+                    "Hopper did not insert exactly three sticks into the wooden chest");
+            var pos = helper.absolutePos(destinationPos);
+            var restored = BlockEntity.loadStatic(pos, level.getBlockState(pos),
+                    destination.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+            helper.assertTrue(restored instanceof Container, "Saved wooden chest did not load as a container");
+            var savedStack = ((Container) restored).getItem(0);
+            helper.assertTrue(savedStack.is(Items.STICK) && savedStack.getCount() == 3,
+                    "Wooden chest lost its inventory after saving and loading");
+        });
+    }
+
+    @GameTest(template = "altar_01", timeoutTicks = 200)
+    public static void wartedFlyingPigDropsWartOnce(GameTestHelper helper) {
+        var pos = new BlockPos(1, 1, 1);
+        var type = org.betterx.betternether.registry.NetherEntities.FLYING_PIG.type();
+        var pig = helper.spawn(type, pos);
+        pig.setWarted(true);
+        pig.setNoAi(true);
+        pig.hurt(helper.getLevel().damageSources().genericKill(), 1000);
+        helper.succeedWhen(() -> {
+            var area = new net.minecraft.world.phys.AABB(helper.absolutePos(pos)).inflate(3);
+            var wartStacks = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    area, item -> item.getItem().is(Items.NETHER_WART));
+            helper.assertTrue(wartStacks.size() == 1, "Expected one wart item entity, got " + wartStacks.size());
+            int wartCount = wartStacks.getFirst().getItem().getCount();
+            helper.assertTrue(wartCount > 0 && wartCount <= 3, "Expected 1–3 nether wart, got " + wartCount);
+        });
+    }
+
+    @GameTest(template = "altar_01", timeoutTicks = 200)
+    public static void dimensionUsesMultipleModBiomes(GameTestHelper helper) {
+        var level = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        helper.assertTrue(level != null, "Missing Nether dimension");
+        var source = level.getChunkSource().getGenerator().getBiomeSource();
+        var sampler = level.getChunkSource().randomState().sampler();
+        var observed = new java.util.TreeSet<net.minecraft.resources.ResourceLocation>();
+        for (int quartX = -512; quartX <= 512; quartX += 32) {
+            for (int quartZ = -512; quartZ <= 512; quartZ += 32) {
+                source.getNoiseBiome(quartX, 16, quartZ, sampler).unwrapKey().map(net.minecraft.resources.ResourceKey::location)
+                        .filter(id -> id.getNamespace().equals("betternether")).ifPresent(observed::add);
+            }
+        }
+        helper.assertTrue(observed.size() >= 3, "Expected distinct BetterNether biomes from the active generator, got " + observed);
+        org.slf4j.LoggerFactory.getLogger(BetterNetherGameTests.class).info("Active Nether biome resolver selected {} mod biomes", observed.size());
+        helper.succeed();
+    }
+
+    @GameTest(template = "altar_01", timeoutTicks = 200)
+    public static void packagedRecipesAndLootTablesLoad(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var recipes = net.minecraft.resources.FileToIdConverter.json("recipe");
+        var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
+                .filter(id -> id.getNamespace().equals("betternether"))
+                .map(recipes::fileToId)
+                .sorted()
+                .toList();
+        var lootTables = net.minecraft.resources.FileToIdConverter.json("loot_table");
+        var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
+                .filter(id -> id.getNamespace().equals("betternether"))
+                .map(lootTables::fileToId)
+                .sorted()
+                .toList();
+        if (recipeIds.isEmpty() || lootIds.isEmpty()) {
+            throw new AssertionError("Expected the mod's recipes and loot tables in the active data packs");
+        }
+        var loadedLoot = server.reloadableRegistries().lookup().lookupOrThrow(net.minecraft.core.registries.Registries.LOOT_TABLE);
+        var missingRecipes = recipeIds.stream().filter(id -> server.getRecipeManager().byKey(id).isEmpty()).toList();
+        var missingLoot = lootIds.stream().filter(id -> loadedLoot.get(
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id)).isEmpty()).toList();
+        if (!missingRecipes.isEmpty() || !missingLoot.isEmpty()) {
+            throw new AssertionError("Packaged data failed to load. Recipes: " + missingRecipes + ", loot tables: " + missingLoot);
+        }
+        org.slf4j.LoggerFactory.getLogger(BetterNetherGameTests.class).info("Loaded all {} mod recipes and {} loot tables", recipeIds.size(), lootIds.size());
+        helper.succeed();
     }
 }
