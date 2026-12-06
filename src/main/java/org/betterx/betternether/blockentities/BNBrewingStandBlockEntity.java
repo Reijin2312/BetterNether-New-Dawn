@@ -16,7 +16,7 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.BrewingStandMenu;
+import org.betterx.betternether.menu.NetherBrewingStandMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -361,6 +361,6 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
 
     @Override
     protected AbstractContainerMenu createMenu(int syncId, Inventory playerInventory) {
-        return new BrewingStandMenu(syncId, playerInventory, this, this.propertyDelegate);
+        return new NetherBrewingStandMenu(syncId, playerInventory, this, this.propertyDelegate);
     }
 }

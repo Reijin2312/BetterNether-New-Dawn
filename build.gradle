@@ -54,6 +54,14 @@ loom {
 
             runDir "build/datagen"
         }
+        clientGametest {
+            inherit client
+            name "Client GameTest"
+            runDir "build/client-gametest"
+            vmArg "-Dfabric.client.gametest"
+            vmArg "-Dfabric.client.gametest.modid=betternether_testmod"
+            source sourceSets.testmod
+        }
         gametest {
             server()
             name "GameTest"
