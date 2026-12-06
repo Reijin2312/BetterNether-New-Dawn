@@ -1,0 +1,53 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betternether:anchor_tree_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:gloomwood_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:gloomwood_dark_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:gloomwood_transition_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:mushroom_fir_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_mushroom_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_reed_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_sakura_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:rubeus_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:stalagnate_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:wart_cabinet",
+      "required": false
+    },
+    {
+      "id": "betternether:willow_cabinet",
+      "required": false
+    }
+  ]
+}
