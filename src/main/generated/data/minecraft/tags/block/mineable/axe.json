@@ -1,5 +1,6 @@
 {
     "values":  [
+                   {"id": "#betternether:farmers_delight_cabinets", "required": false},
                    "betternether:acacia_bar_stool",
                    "betternether:acacia_chair",
                    "betternether:acacia_taburet",
