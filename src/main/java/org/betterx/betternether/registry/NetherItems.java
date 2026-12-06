@@ -1,5 +1,6 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.integration.FarmersDelightCompat;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.items.BaseSpawnEggItem;
 import org.betterx.bclib.items.DebugDataItem;
@@ -252,6 +253,10 @@ public class NetherItems {
     private static void registerItems() {
         if (itemsRegistered) return;
         itemsRegistered = true;
+
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerKnives();
+        }
 
         // Templates must be initialized before tiers/sets so smithing recipes are generated.
         registerSmithingTemplates();
