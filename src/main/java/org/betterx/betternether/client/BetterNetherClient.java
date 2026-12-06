@@ -1,5 +1,9 @@
 package org.betterx.betternether.client;
 
+import org.betterx.betternether.menu.NetherBrewingStandMenu;
+import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
+import net.minecraft.client.gui.screens.MenuScreens;
+
 import org.betterx.bclib.integration.modmenu.ModMenu;
 import org.betterx.betternether.BetterNether;
 import org.betterx.betternether.blocks.BNRenderLayer;
@@ -17,8 +21,10 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 public class BetterNetherClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BackportSpearModels.register();
         registerRenderLayers();
         EntityRenderRegistry.register();
+        MenuScreens.register(NetherBrewingStandMenu.TYPE, BrewingStandScreen::new);
 
         NetherParticles.register();
         ModMenu.addModMenuScreen(BetterNether.C.modId, ConfigScreen::new);

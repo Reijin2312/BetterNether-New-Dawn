@@ -6,6 +6,7 @@ import org.betterx.betternether.commands.CommandRegistry;
 import org.betterx.betternether.config.Config;
 import org.betterx.betternether.config.Configs;
 import org.betterx.betternether.loot.BNLoot;
+import org.betterx.betternether.menu.NetherBrewingStandMenu;
 import org.betterx.betternether.registry.*;
 import org.betterx.betternether.registry.features.configured.NetherVegetation;
 import org.betterx.betternether.tab.BECreativeTabs;
@@ -22,8 +23,10 @@ public class BetterNether implements ModInitializer {
     public static final ModCore VANILLA_HAMMERS = ModCore.create("vanilla-hammers");
     public static final ModCore VANILLA_EXCAVATORS = ModCore.create("vanillaexcavators");
 
-    public static final ResourceLocation VANILLA_HAMMERS_PACK = C.addDatapack(VANILLA_HAMMERS);
-    public static final ResourceLocation VANILLA_EXCAVATORS_PACK = C.addDatapack(VANILLA_EXCAVATORS);
+    public static final ResourceLocation VANILLA_HAMMERS_PACK = VANILLA_HAMMERS.isLoaded()
+            ? C.addDatapack(VANILLA_HAMMERS) : C.id("vanilla-hammers_extensions");
+    public static final ResourceLocation VANILLA_EXCAVATORS_PACK = VANILLA_EXCAVATORS.isLoaded()
+            ? C.addDatapack(VANILLA_EXCAVATORS) : C.id("vanillaexcavators_extensions");
 
     private static boolean lavafallParticles = true;
     private static float fogStart = 0.05F;
@@ -44,6 +47,7 @@ public class BetterNether implements ModInitializer {
         NetherEnchantments.ensureStaticallyLoaded();
         NetherBlocks.register();
         BlockEntitiesRegistry.register();
+        NetherBrewingStandMenu.register();
         NetherItems.register();
         NetherTemplates.ensureStaticallyLoaded();
         NetherEntities.register();

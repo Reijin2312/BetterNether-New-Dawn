@@ -3,6 +3,7 @@
   "package": "org.betterx.betternether.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BackportSpearItemRendererMixin",
     "AbstractSoundInstanceAccessor",
     "LavaFluidMixin",
     "MinecraftClientMixin",
