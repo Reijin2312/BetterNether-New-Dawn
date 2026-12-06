@@ -1,5 +1,9 @@
 package org.betterx.betternether.client;
 
+import org.betterx.betternether.menu.NetherBrewingStandMenu;
+import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
 import org.betterx.betternether.BetterNether;
 import org.betterx.betternether.config.screen.ConfigScreen;
 import org.betterx.betternether.registry.NetherParticles;
@@ -24,6 +28,11 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @EventBusSubscriber(modid = BetterNether.MOD_ID, value = Dist.CLIENT)
 public final class BetterNetherClient {
     private BetterNetherClient() {
+    }
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(NetherBrewingStandMenu.TYPE, BrewingStandScreen::new);
     }
 
     @SubscribeEvent
