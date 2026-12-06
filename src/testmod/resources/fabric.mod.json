@@ -8,8 +8,14 @@
     "main": [
       "org.betterx.betternether.gametest.BetterNetherGameTests"
     ],
+    "fabric-client-gametest": [
+      "org.betterx.betternether.gametest.BetterNetherClientGameTest",
+      "org.betterx.betternether.gametest.BetterNetherModelsClientTest"
+    ],
     "fabric-gametest": [
-      "org.betterx.betternether.gametest.BetterNetherGameTests"
+      "org.betterx.betternether.gametest.BetterNetherGameTests",
+      "org.betterx.betternether.gametest.BetterNetherSurvivalGameTests",
+      "org.betterx.betternether.gametest.BetterNetherContentGameTests"
     ]
   },
   "depends": {
