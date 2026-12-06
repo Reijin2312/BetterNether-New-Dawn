@@ -3,6 +3,7 @@
   "package": "org.betterx.betternether.mixin.common",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BrewingStandIngredientSlotMixin",
     "AbstractFurnaceBlockEntityMixin",
     "BlockAgeProcessorMixin",
     "BlockBehaviourAccessor",
