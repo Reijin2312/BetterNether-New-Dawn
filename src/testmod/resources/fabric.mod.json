@@ -6,7 +6,9 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "org.betterx.betternether.gametest.BetterNetherGameTests"
+      "org.betterx.betternether.gametest.BetterNetherGameTests",
+      "org.betterx.betternether.gametest.BetterNetherContentGameTests",
+      "org.betterx.betternether.gametest.BetterNetherSurvivalGameTests"
     ]
   },
   "depends": {

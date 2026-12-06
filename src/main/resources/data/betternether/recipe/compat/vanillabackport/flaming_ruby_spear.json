@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "minecraft:sculk_catalyst"
+  },
+  "base": {
+    "item": "betternether:nether_ruby_spear"
+  },
+  "result": {
+    "id": "betternether:flaming_ruby_spear"
+  },
+  "template": {
+    "item": "betternether:flaming_ruby_upgrade_smithing_template"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

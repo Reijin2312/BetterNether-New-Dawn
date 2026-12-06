@@ -1,5 +1,6 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.integration.FarmersDelightCompat;
 import org.betterx.bclib.api.v3.tag.BCLBlockTags;
 import org.betterx.bclib.blocks.*;
 import org.betterx.bclib.complexmaterials.set.wood.BarStool;
@@ -1010,5 +1011,11 @@ public class NetherBlocks {
     @ApiStatus.Internal
     public static void register() {
         //NO-OP
+    }
+
+    static {
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerCabinets();
+        }
     }
 }

@@ -5,6 +5,7 @@ import org.betterx.betternether.registry.NetherEnchantments;
 import org.betterx.wover.tag.api.predefined.CommonBlockTags;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,6 +51,12 @@ public class RubyFire {
         if (rubyFire == null) return false;
         final int fireLevel = EnchantmentHelper.getItemEnchantmentLevel(rubyFire, breakingItem);
         if (fireLevel > 0) {
+            var silkTouch = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                    .getOrThrow(Enchantments.SILK_TOUCH);
+            if (EnchantmentHelper.getItemEnchantmentLevel(silkTouch, breakingItem) > 0) {
+                return false;
+            }
+
             if (FIRE_CONVERSIONS.isEmpty()) buildConversionTable(level);
 
             boolean didConvert = false;

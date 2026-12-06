@@ -1,5 +1,8 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.integration.FarmersDelightCompat;
+import org.betterx.betternether.integration.VanillaBackportSpears;
+import net.fabricmc.loader.api.FabricLoader;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.items.DebugDataItem;
 import org.betterx.betternether.BetterNether;
@@ -412,5 +415,17 @@ public class NetherItems {
     @ApiStatus.Internal
     public static void register() {
         NetherMusicDiscItems.ensureLoaded();
+    }
+
+    static {
+        if (FabricLoader.getInstance().isModLoaded("vanillabackport")) {
+            VanillaBackportSpears.register();
+        }
+    }
+
+    static {
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerKnives();
+        }
     }
 }
