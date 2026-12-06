@@ -1,5 +1,6 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.integration.FarmersDelightCompat;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.items.BaseSpawnEggItem;
 import org.betterx.bclib.items.DebugDataItem;
@@ -232,6 +233,10 @@ public class NetherItems {
     private static void registerItems() {
         if (itemsRegistered) return;
         itemsRegistered = true;
+
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerKnives();
+        }
 
         BLACK_APPLE = registerItem("black_apple", ItemBlackApple::new);
 
