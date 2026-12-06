@@ -31,16 +31,15 @@ public class BrewingRegistry {
         // Recipes are initialized lazily because ItemStack components are not bound during mod construction on 26.x.
     }
 
-    private static void ensureRecipes() {
+    private static synchronized void ensureRecipes() {
         if (initialized) return;
-        initialized = true;
-
         register(
                 stackFromId(BARREL_CACTUS_ID),
                 new ItemStack(Items.GLASS_BOTTLE),
                 makePotion(Potions.WATER)
         );
         register(stackFromId(HOOK_MUSHROOM_ID), makePotion(Potions.AWKWARD), makePotion(Potions.HEALING));
+        initialized = true;
     }
 
     private static ItemStack stackFromId(Identifier id) {
