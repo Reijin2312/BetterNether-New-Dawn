@@ -1,9 +1,11 @@
 package org.betterx.datagen.betternether;
 
+import org.betterx.betternether.BetterNether;
 import org.betterx.betternether.registry.NetherBlocks;
 import org.betterx.betternether.registry.NetherTags;
 import org.betterx.wover.core.api.ModCore;
 import org.betterx.wover.datagen.api.WoverTagProvider;
+import org.betterx.wover.tag.api.TagManager;
 import org.betterx.wover.tag.api.event.context.TagBootstrapContext;
 import org.betterx.wover.tag.api.predefined.CommonBlockTags;
 
@@ -18,6 +20,8 @@ public class NetherBlockTagDataProvider extends WoverTagProvider.ForBlocks {
 
     @Override
     public void prepareTags(TagBootstrapContext<Block> context) {
+        context.addOptional(BlockTags.MINEABLE_WITH_AXE,
+                TagManager.BLOCKS.makeTag(BetterNether.C, "farmers_delight_cabinets"));
         context.add(NetherTags.NETHER_SAND, Blocks.SOUL_SAND);
         context.add(BlockTags.BEACON_BASE_BLOCKS, NetherBlocks.NETHER_RUBY_BLOCK);
         context.add(
