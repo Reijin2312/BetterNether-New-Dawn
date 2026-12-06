@@ -15,7 +15,7 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.BrewingStandMenu;
+import org.betterx.betternether.menu.NetherBrewingStandMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -178,7 +178,7 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
         ItemStack source = this.inventory.get(3);
         if (source.isEmpty()) {
             return false;
-        } else if (!potionBrewing.isIngredient(source)) {
+        } else if (!BrewingRegistry.isValidIngridient(source) && !potionBrewing.isIngredient(source)) {
             return false;
         } else {
             for (int i = 0; i < 3; ++i) {
@@ -281,7 +281,7 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == 3) {
             PotionBrewing potionBrewing = this.level != null ? this.level.potionBrewing() : PotionBrewing.EMPTY;
-            return potionBrewing.isIngredient(stack);
+            return BrewingRegistry.isValidIngridient(stack) || potionBrewing.isIngredient(stack);
         } else {
             Item item = stack.getItem();
             if (slot == 4) {
@@ -325,6 +325,6 @@ public class BNBrewingStandBlockEntity extends BaseContainerBlockEntity implemen
 
     @Override
     protected AbstractContainerMenu createMenu(int syncId, Inventory playerInventory) {
-        return new BrewingStandMenu(syncId, playerInventory, this, this.propertyDelegate);
+        return new NetherBrewingStandMenu(syncId, playerInventory, this, this.propertyDelegate);
     }
 }
