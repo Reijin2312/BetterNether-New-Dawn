@@ -1,5 +1,8 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.integration.FarmersDelightCompat;
+import org.betterx.betternether.integration.VanillaBackportSpears;
+import net.neoforged.fml.ModList;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.items.DebugDataItem;
 import org.betterx.betternether.BetterNether;
@@ -342,6 +345,14 @@ public class NetherItems {
     private static void registerItems() {
         if (itemsRegistered) return;
         itemsRegistered = true;
+
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerKnives();
+        }
+
+        if (ModList.get().isLoaded("vanillabackport")) {
+            VanillaBackportSpears.register();
+        }
 
         NetherMusicDiscItems.ensureLoaded();
 

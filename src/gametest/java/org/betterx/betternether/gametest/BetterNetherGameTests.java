@@ -1,5 +1,10 @@
 package org.betterx.betternether.gametest;
 
+import net.minecraft.world.item.TieredItem;
+import org.betterx.bclib.config.WoodenContent;
+import net.minecraft.world.item.BlockItem;
+import org.betterx.bclib.config.Configs;
+import net.neoforged.fml.ModList;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
@@ -28,6 +33,169 @@ public final class BetterNetherGameTests {
     private static final BlockPos POS = new BlockPos(1, 2, 1);
 
     private BetterNetherGameTests() {
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void woodenVariantsFollowLoadedQuarkAndWoodworksRecipes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var manager = level.getRecipeManager();
+        var expectedNamespace = System.getProperty("betterx.gametest.woodenRecipeOwner");
+        for (String material : new String[]{"crimson", "warped"}) {
+            var planks = material.equals("crimson") ? Items.CRIMSON_PLANKS : Items.WARPED_PLANKS;
+            for (String kind : new String[]{"chest", "bookshelf", "ladder"}) {
+                var name = material + "_" + kind;
+                var nativeId = ResourceLocation.tryParse("betternether:" + name);
+                var input = woodenCraftingInput(kind, planks);
+                var selected = manager.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+                boolean nativeEnabled = Configs.MAIN_CONFIG.woodenUtilityBlocks()
+                        && Configs.MAIN_CONFIG.vanillaWoodenUtilityBlocks();
+                boolean externalRecipe = hasExternalWoodenVariant(manager, level.registryAccess(), nativeId);
+                helper.assertTrue(manager.byKey(nativeId).isPresent() == (nativeEnabled && !externalRecipe),
+                        "Unexpected BetterNether recipe availability for " + nativeId);
+                helper.assertTrue(BuiltInRegistries.BLOCK.getOptional(nativeId).isPresent(),
+                        "Existing worlds must retain " + nativeId);
+                var output = selected.map(recipe -> BuiltInRegistries.ITEM.getKey(
+                        recipe.value().assemble(input, level.registryAccess()).getItem()));
+                if (expectedNamespace != null) {
+                    var expected = ResourceLocation.tryParse(expectedNamespace + ":" + name);
+                    helper.assertTrue(output.filter(expected::equals).isPresent(),
+                            "Expected " + expected + " from crafting, got " + output);
+                } else if (externalRecipe) {
+                    helper.assertTrue(output.filter(id -> id.getPath().equals(name)
+                                    && (id.getNamespace().equals("woodworks") || id.getNamespace().equals("quark"))).isPresent(),
+                            "Crafting must produce the active compatibility variant of " + name + ", got " + output);
+                } else if (nativeEnabled) {
+                    helper.assertTrue(output.filter(nativeId::equals).isPresent(), "Crafting must produce " + nativeId);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static boolean hasExternalWoodenVariant(
+            net.minecraft.world.item.crafting.RecipeManager manager,
+            net.minecraft.core.RegistryAccess registries, ResourceLocation nativeId
+    ) {
+        var name = nativeId.getPath();
+        if (!(name.startsWith("crimson_") || name.startsWith("warped_"))
+                || !(name.endsWith("_chest") || name.endsWith("_bookshelf") || name.endsWith("_ladder"))) return false;
+        return manager.getRecipes().stream().anyMatch(recipe -> {
+            if (recipe.value().getType() != net.minecraft.world.item.crafting.RecipeType.CRAFTING) return false;
+            var id = recipe.id();
+            if (!id.getNamespace().equals("woodworks") && !id.getNamespace().equals("quark")) return false;
+            if (!id.getPath().substring(id.getPath().lastIndexOf('/') + 1).equals(name)) return false;
+            var item = BuiltInRegistries.ITEM.getKey(recipe.value().getResultItem(registries).getItem());
+            return item.getNamespace().equals(id.getNamespace()) && item.getPath().equals(name);
+        });
+    }
+
+    private static net.minecraft.world.item.crafting.CraftingInput woodenCraftingInput(
+            String kind, net.minecraft.world.item.Item planks
+    ) {
+        var stacks = new java.util.ArrayList<ItemStack>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
+        var rows = switch (kind) {
+            case "chest" -> "#### ####";
+            case "bookshelf" -> "###BBB###";
+            case "ladder" -> "S SS#SS S";
+            default -> throw new IllegalArgumentException(kind);
+        };
+        for (int i = 0; i < rows.length(); i++) {
+            var item = switch (rows.charAt(i)) {
+                case '#' -> planks;
+                case 'B' -> Items.BOOK;
+                case 'S' -> Items.STICK;
+                default -> Items.AIR;
+            };
+            if (item != Items.AIR) stacks.set(i, new ItemStack(item));
+        }
+        return net.minecraft.world.item.crafting.CraftingInput.of(3, 3, stacks);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void farmersDelightCabinetsAndKnivesLoadInGame(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var cabinetId = ResourceLocation.tryParse("betternether:stalagnate_cabinet");
+        var knifeId = ResourceLocation.tryParse("betternether:cincinnasite_knife");
+        boolean installed = ModList.get().isLoaded("farmersdelight");
+        var cabinet = BuiltInRegistries.BLOCK.getOptional(cabinetId);
+        var knife = BuiltInRegistries.ITEM.getOptional(knifeId);
+        helper.assertTrue(cabinet.isPresent() == installed && knife.isPresent() == installed,
+                "Farmer's Delight entries must follow the installed mod");
+        for (var itemId : java.util.List.of(cabinetId, knifeId)) {
+            var recipeId = itemId.withPath("compat/farmersdelight/" + itemId.getPath());
+            helper.assertTrue(level.getServer().getRecipeManager().byKey(recipeId).isPresent() == installed,
+                    "Wrong availability of " + recipeId);
+        }
+        if (installed) {
+            var pos = new BlockPos(1, 1, 1);
+            helper.setBlock(pos, cabinet.orElseThrow());
+            helper.assertTrue(level.getBlockState(helper.absolutePos(pos)).is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE),
+                    "The Farmer's Delight cabinet must be mineable with an axe");
+            var blockEntity = level.getBlockEntity(helper.absolutePos(pos));
+            helper.assertTrue(blockEntity instanceof Container && blockEntity.getType().isValid(level.getBlockState(helper.absolutePos(pos))),
+                    "The Farmer's Delight cabinet block entity must support the new block");
+            var storage = (Container) blockEntity;
+            storage.setItem(0, new ItemStack(net.minecraft.world.item.Items.STICK, 3));
+            helper.assertTrue(storage.getItem(0).getCount() == 3, "Cabinet must store its inventory");
+            var stack = new ItemStack(knife.orElseThrow());
+            var knives = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("c:tools/knife"));
+            helper.assertTrue(stack.is(knives) && stack.isDamageableItem(), "The knife must support durability and cutting recipes");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void vanillaBackportSpearsAreOptional(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var id = ResourceLocation.tryParse("betternether:cincinnasite_spear");
+        boolean installed = ModList.get().isLoaded("vanillabackport");
+        var spear = BuiltInRegistries.ITEM.getOptional(id);
+        var recipeId = ResourceLocation.tryParse("betternether:compat/vanillabackport/cincinnasite_spear");
+        var recipe = level.getRecipeManager().byKey(recipeId);
+        helper.assertTrue(spear.isPresent() == installed, "Spear must be registered only with Vanilla Backport");
+        helper.assertTrue(recipe.isPresent() == installed, "Spear recipe must load only with Vanilla Backport");
+        if (installed) {
+            var stack = new ItemStack(spear.orElseThrow());
+            var spearTag = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("minecraft:spears"));
+            helper.assertTrue(stack.is(spearTag) && stack.getItem() instanceof TieredItem,
+                    "The new item must be a tiered spear");
+            var stockSpear = BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse("minecraft:iron_spear"));
+            helper.assertTrue(stockSpear.isPresent() && stack.getUseAnimation() == new ItemStack(stockSpear.orElseThrow()).getUseAnimation(),
+                    "The new item must use the same charging animation as Vanilla Backport's iron spear");
+            var result = recipe.orElseThrow().value().getResultItem(level.registryAccess());
+            helper.assertTrue(result.is(stack.getItem()), "The recipe must produce the new spear");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void woodenLaddersIntegrateWithWoodworksAndQuark(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var ladderId = ResourceLocation.tryParse("betternether:stalagnate_ladder");
+        var ladder = BuiltInRegistries.ITEM.get(ladderId);
+        var quarkLadders = ResourceLocation.tryParse("quark:ladders");
+        helper.assertTrue(new ItemStack(ladder).is(TagKey.create(Registries.ITEM, quarkLadders)),
+                "Quark's item tag must include the wooden ladder");
+        helper.assertTrue(BuiltInRegistries.BLOCK.get(ladderId).defaultBlockState().is(TagKey.create(Registries.BLOCK, quarkLadders)),
+                "Quark's block tag must include the wooden ladder");
+
+        var recipeId = ResourceLocation.tryParse("betternether:compat/woodworks/stalagnate_ladder");
+        var recipe = level.getRecipeManager().byKey(recipeId);
+        var shouldBeLoaded = ModList.get().isLoaded("woodworks") && Configs.MAIN_CONFIG.woodenUtilityBlocks();
+        helper.assertTrue(recipe.isPresent() == shouldBeLoaded, "Wrong presence of the optional Woodworks recipe");
+        if (shouldBeLoaded) {
+            var sawmillRecipe = recipe.orElseThrow().value();
+            var serializer = BuiltInRegistries.RECIPE_SERIALIZER.getKey(sawmillRecipe.getSerializer());
+            helper.assertTrue(ResourceLocation.tryParse("woodworks:sawmill").equals(serializer),
+                    "The ladder recipe must use the Woodworks sawmill");
+            var planks = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse("betternether:stalagnate_planks"));
+            helper.assertTrue(sawmillRecipe.getIngredients().size() == 1
+                            && sawmillRecipe.getIngredients().get(0).test(new ItemStack(planks)),
+                    "The sawmill must accept planks of the matching wood");
+            helper.assertTrue(sawmillRecipe.getResultItem(level.registryAccess()).is(ladder),
+                    "The sawmill must produce the wooden ladder");
+        }
+        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE)
@@ -139,6 +307,28 @@ public final class BetterNetherGameTests {
         return block;
     }
 
+    @GameTest(template = TEMPLATE)
+    public static void woodenContentConfigurationAppliesToLoadedRecipes(GameTestHelper helper) {
+        var config = Configs.MAIN_CONFIG;
+        var recipes = helper.getLevel().getServer().getRecipeManager();
+        var checks = java.util.Map.of(
+                "stalagnate_chair", config.woodenFurniture(),
+                "stalagnate_chest", config.woodenUtilityBlocks(),
+                "warped_chest", config.woodenUtilityBlocks() && config.vanillaWoodenUtilityBlocks(),
+                "stalagnate_planks", true
+        );
+        checks.forEach((name, enabled) -> {
+            var id = ResourceLocation.tryParse("betternether:" + name);
+            var item = BuiltInRegistries.ITEM.getOptional(id).orElseThrow();
+            helper.assertTrue(item instanceof BlockItem, "Saved block item was unregistered: " + id);
+            helper.assertTrue(WoodenContent.visibleInCreative(item) == enabled, "Wrong creative visibility: " + id);
+            boolean available = enabled && !hasExternalWoodenVariant(recipes, helper.getLevel().registryAccess(), id);
+            helper.assertTrue(recipes.byKey(id).isPresent() == available,
+                    "Wrong availability in the live recipe manager: " + id);
+        });
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void woodenChestsTransferItemsThroughHoppers(GameTestHelper helper) {
         var chest = BuiltInRegistries.BLOCK.stream()
@@ -216,12 +406,18 @@ public final class BetterNetherGameTests {
         var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betternether"))
                 .map(recipes::fileToId)
+                .filter(id -> ModList.get().isLoaded("farmersdelight") || !id.getPath().startsWith("compat/farmersdelight/"))
+                .filter(id -> ModList.get().isLoaded("vanillabackport") || !id.getPath().startsWith("compat/vanillabackport/"))
+                .filter(WoodenContent::generatedRecipeEnabled)
+                .filter(id -> !hasExternalWoodenVariant(server.getRecipeManager(), helper.getLevel().registryAccess(), id))
+                .filter(id -> ModList.get().isLoaded("woodworks") || !id.getPath().startsWith("compat/woodworks/"))
                 .sorted()
                 .toList();
         var lootTables = net.minecraft.resources.FileToIdConverter.json("loot_table");
         var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betternether"))
                 .map(lootTables::fileToId)
+                .filter(id -> ModList.get().isLoaded("farmersdelight") || !id.getPath().endsWith("_cabinet"))
                 .sorted()
                 .toList();
         if (recipeIds.isEmpty() || lootIds.isEmpty()) {

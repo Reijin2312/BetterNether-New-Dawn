@@ -1,0 +1,57 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betternether:anchor_tree_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:crimson_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:gloomwood_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:gloomwood_dark_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:mushroom_fir_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_mushroom_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_reed_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_sakura_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:rubeus_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:stalagnate_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:warped_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:wart_bookshelf",
+      "required": false
+    },
+    {
+      "id": "betternether:willow_bookshelf",
+      "required": false
+    }
+  ]
+}

@@ -39,6 +39,9 @@ public class BetterNether {
 
     public BetterNether(IEventBus modBus) {
         C.registerDatapackListener(modBus);
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+            modBus.addListener(org.betterx.betternether.integration.FarmersDelightCompat::addCabinetsToBlockEntityType);
+        }
         // Ensure registries are initialized before RegisterEvent listeners run.
         NetherBlocks.getBlockRegistry();
         NetherItems.getItemRegistry();

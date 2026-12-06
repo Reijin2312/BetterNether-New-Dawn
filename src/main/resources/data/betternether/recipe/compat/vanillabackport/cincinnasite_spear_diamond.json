@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "minecraft:diamond"
+  },
+  "base": {
+    "item": "betternether:cincinnasite_spear"
+  },
+  "result": {
+    "id": "betternether:cincinnasite_spear_diamond"
+  },
+  "template": {
+    "item": "betternether:cincinnasite_diamond_upgrade_smithing_template"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 package org.betterx.betternether.tab;
 
+import org.betterx.bclib.config.WoodenContent;
+import net.minecraft.world.item.BlockItem;
 import org.betterx.bclib.behaviours.interfaces.BehaviourPlantLike;
 import org.betterx.betternether.BetterNether;
 import org.betterx.betternether.blocks.complex.WillowMaterial;
@@ -31,6 +33,7 @@ public class BECreativeTabs {
                 .setIcon(NetherItems.BLACK_APPLE)
                 .buildAndAdd()
                 .createBlockOnlyTab(NetherBlocks.JUNGLE_GRASS)
+                .setPredicate(item -> item instanceof BlockItem && WoodenContent.visibleInCreative(item))
                 .buildAndAdd()
                 .createItemOnlyTab(NetherItems.FLAMING_RUBY_SET.get(ToolSlot.PICKAXE_SLOT))
                 .buildAndAdd()

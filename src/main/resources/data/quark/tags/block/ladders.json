@@ -1,0 +1,49 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betternether:anchor_tree_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:gloomwood_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:gloomwood_dark_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:mushroom_fir_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_mushroom_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_reed_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_sakura_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:rubeus_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:stalagnate_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:wart_ladder",
+      "required": false
+    },
+    {
+      "id": "betternether:willow_ladder",
+      "required": false
+    }
+  ]
+}

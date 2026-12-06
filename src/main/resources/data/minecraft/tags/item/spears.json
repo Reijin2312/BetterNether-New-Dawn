@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betternether:cincinnasite_spear",
+      "required": false
+    },
+    {
+      "id": "betternether:cincinnasite_spear_diamond",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_ruby_spear",
+      "required": false
+    },
+    {
+      "id": "betternether:flaming_ruby_spear",
+      "required": false
+    }
+  ]
+}

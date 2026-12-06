@@ -65,3 +65,10 @@ curseforge="https://legacy.curseforge.com/minecraft/mc-mods/betternether"
 [modproperties.${mod_id}.modupdater]
 strategy="curseforge"
 projectID=311377
+
+[[dependencies.${mod_id}]]
+modId="vanillabackport"
+type="optional"
+versionRange="[1.2.2,)"
+ordering="NONE"
+side="BOTH"
