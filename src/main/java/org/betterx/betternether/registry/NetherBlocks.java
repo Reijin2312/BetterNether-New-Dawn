@@ -1,5 +1,6 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.integration.FarmersDelightCompat;
 import org.betterx.bclib.api.v3.tag.BCLBlockTags;
 import org.betterx.bclib.blocks.*;
 import org.betterx.bclib.complexmaterials.set.wood.BarStool;
@@ -356,6 +357,10 @@ public class NetherBlocks {
     private static void registerBlocks() {
         if (blocksRegistered) return;
         blocksRegistered = true;
+
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerCabinets();
+        }
 
 
             NETHER_BRICK_TILE_LARGE = registerBlock("nether_brick_tile_large", () -> new BNNetherBrick());
