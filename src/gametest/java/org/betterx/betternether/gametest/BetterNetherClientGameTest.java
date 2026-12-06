@@ -1,5 +1,7 @@
 package org.betterx.betternether.gametest;
 
+import net.minecraft.world.item.CreativeModeTabs;
+import org.betterx.bclib.config.Configs;
 import org.betterx.betternether.registry.NetherBlocks;
 import org.betterx.betternether.blocks.BlockStatueRespawner;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -40,6 +42,7 @@ public final class BetterNetherClientGameTest {
             checkEntityRenderers(test);
             checkRespawnStatue(test, server);
             BetterNetherWorkshopClientTest.run(test, server, WORKBENCH);
+            checkWoodenContentTabs(test);
             checkWoodenChest(test, server);
             checkPortal(test, server);
         }
@@ -64,6 +67,21 @@ public final class BetterNetherClientGameTest {
                 ClientScenario.itemId(stack).equals("minecraft:iron_sword") && stack.getDamageValue() == 0));
         test.runOnClient(client -> client.gui.screen().onClose());
         test.waitFor(client -> client.gui.screen() == null);
+    }
+
+    private static void checkWoodenContentTabs(ClientTestContext test) {
+        test.runOnClient(client -> {
+            CreativeModeTabs.tryRebuildTabContents(client.player.connection.enabledFeatures(), false,
+                    client.player.connection.registryAccess());
+            var visible = CreativeModeTabs.allTabs().stream().flatMap(tab -> tab.getDisplayItems().stream())
+                    .map(ClientScenario::itemId).collect(java.util.stream.Collectors.toSet());
+            var config = Configs.MAIN_CONFIG;
+            if (visible.contains("betternether:stalagnate_chair") != config.woodenFurniture()
+                    || visible.contains("betternether:stalagnate_chest") != config.woodenUtilityBlocks()
+                    || !visible.contains("betternether:stalagnate_planks")) {
+                throw new AssertionError("Creative tabs did not respect the wooden content settings");
+            }
+        });
     }
 
     private static void checkWoodenChest(ClientTestContext test, TestServerContext server) {
