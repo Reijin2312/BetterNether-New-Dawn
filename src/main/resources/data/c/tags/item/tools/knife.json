@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betternether:cincinnasite_knife",
+      "required": false
+    },
+    {
+      "id": "betternether:nether_ruby_knife",
+      "required": false
+    },
+    {
+      "id": "betternether:flaming_ruby_knife",
+      "required": false
+    }
+  ]
+}
