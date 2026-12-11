@@ -1,8 +1,10 @@
 package org.betterx.betternether.client;
 
 import org.betterx.betternether.menu.NetherBrewingStandMenu;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.BrewingStandMenu;
 
 import org.betterx.betternether.BetterNether;
 import org.betterx.betternether.config.screen.ConfigScreen;
@@ -31,11 +33,6 @@ public final class BetterNetherClient {
     }
 
     @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(NetherBrewingStandMenu.TYPE, BrewingStandScreen::new);
-    }
-
-    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(BetterNetherClient::registerRenderLayers);
 
@@ -46,7 +43,12 @@ public final class BetterNetherClient {
     }
 
     @SubscribeEvent
-    public static void registerParticleProviders(RegisterEvent event) {
+    public static void registerClientEntries(RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.MENU_SCREEN)) {
+            MenuScreens.ScreenConstructor<BrewingStandMenu, BrewingStandScreen> constructor = BrewingStandScreen::new;
+            event.register(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(NetherBrewingStandMenu.TYPE),
+                    () -> constructor);
+        }
         if (event.getRegistryKey().equals(ClientRegistries.PARTICLE_PROVIDER)) {
             NetherParticles.registerProviders(event);
         }
