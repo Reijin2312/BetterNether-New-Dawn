@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.LoadingErrorScreen;
@@ -51,11 +52,16 @@ public final class ClientTestRunner {
     private static void run(Minecraft client) {
         var logger = LoggerFactory.getLogger(ClientTestRunner.class);
         try {
-            var test = new ClientTestContext(client);
-            if (Boolean.getBoolean("betterx.clientGameTest.integrationAssetsOnly")) {
-                new BetterNetherModelsClientTest().runIntegrationTest(test);
+            if (Boolean.getBoolean("betterx.test.figuraStartup")) {
+                if (!ModList.get().isLoaded("figura")) throw new AssertionError("The startup regression requires Figura");
+                logger.info("BetterNether and Figura reached the title screen");
             } else {
-                new BetterNetherClientGameTest().runTest(test);
+                var test = new ClientTestContext(client);
+                if (Boolean.getBoolean("betterx.clientGameTest.integrationAssetsOnly")) {
+                    new BetterNetherModelsClientTest().runIntegrationTest(test);
+                } else {
+                    new BetterNetherClientGameTest().runTest(test);
+                }
             }
             Files.writeString(Path.of(RESULT), "passed");
             logger.info("BETTERX CLIENT GAMETEST PASSED");
