@@ -11,6 +11,10 @@ import net.minecraft.world.Container;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.item.BlockItem;
 
 import com.mojang.serialization.MapCodec;
@@ -53,6 +57,8 @@ public final class BetterNetherGameTests {
         Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(
                 id("upstream_regressions"), new TestEnvironmentDefinition.AllOf());
         TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment, id(TEMPLATE), 200, 0, true);
+        event.registerTest(id("only_bed_heads_are_villager_homes"),
+                new DirectTestInstance(data, BetterNetherGameTests::onlyBedHeadsAreVillagerHomes));
         event.registerTest(id("november_balance_resources_are_packaged"),
                 new DirectTestInstance(data, BetterNetherGameTests::novemberBalanceResourcesArePackaged));
         event.registerTest(id("corrected_loot_tables_produce_drops"),
@@ -399,6 +405,45 @@ public final class BetterNetherGameTests {
             throw new AssertionError("Packaged data failed to load. Recipes: " + missingRecipes + ", loot tables: " + missingLoot);
         }
         org.slf4j.LoggerFactory.getLogger(BetterNetherGameTests.class).info("Loaded all {} mod recipes and {} loot tables", recipeIds.size(), lootIds.size());
+        helper.succeed();
+    }
+
+    public static void onlyBedHeadsAreVillagerHomes(GameTestHelper helper) {
+        var redBed = BuiltInRegistries.BLOCK.getOptional(Identifier.parse("minecraft:red_bed")).orElseThrow();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            for (boolean occupied : new boolean[]{false, true}) {
+                var bed = redBed.defaultBlockState()
+                        .setValue(BedBlock.FACING, direction)
+                        .setValue(BedBlock.OCCUPIED, occupied);
+                var head = bed.setValue(BedBlock.PART, BedPart.HEAD);
+                var foot = bed.setValue(BedBlock.PART, BedPart.FOOT);
+                helper.assertTrue(PoiTypes.forState(head).filter(type -> type.is(PoiTypes.HOME)).isPresent(),
+                        "Villagers must be able to claim the head of the bed");
+                helper.assertTrue(PoiTypes.forState(foot).filter(type -> type.is(PoiTypes.HOME)).isEmpty(),
+                        "Villagers must never claim the foot of the bed");
+            }
+        }
+        var level = helper.getLevel();
+        var footPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var direction = (footPos.getX() & 15) == 15 ? Direction.WEST : Direction.EAST;
+        var headPos = footPos.relative(direction);
+        var sectionPos = net.minecraft.core.SectionPos.of(footPos);
+        var chunk = level.getChunkAt(footPos);
+        var section = chunk.getSection(chunk.getSectionIndex(footPos.getY()));
+        var state = redBed.defaultBlockState().setValue(BedBlock.FACING, direction);
+        section.setBlockState(footPos.getX() & 15, footPos.getY() & 15, footPos.getZ() & 15,
+                state.setValue(BedBlock.PART, BedPart.FOOT));
+        section.setBlockState(headPos.getX() & 15, headPos.getY() & 15, headPos.getZ() & 15,
+                state.setValue(BedBlock.PART, BedPart.HEAD));
+        var poi = level.getPoiManager();
+        var home = PoiTypes.forState(state.setValue(BedBlock.PART, BedPart.HEAD)).orElseThrow();
+        poi.add(footPos, home);
+        poi.add(headPos, home);
+        helper.assertTrue(poi.getType(footPos).isPresent(), "Expected a legacy home POI at the foot");
+        poi.checkConsistencyWithBlocks(sectionPos, section);
+        helper.assertTrue(poi.getType(footPos).isEmpty(), "Legacy home POI at the foot must be removed on chunk load");
+        helper.assertTrue(poi.getType(headPos).filter(type -> type.is(PoiTypes.HOME)).isPresent(),
+                "Loading a chunk must preserve the correct home POI at the head");
         helper.succeed();
     }
 }
