@@ -48,7 +48,6 @@ public class BlockStatueRespawner extends BlockBaseNotFull implements BehaviourM
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     private final ItemStack requiredItem;
     private final Component requiredItemCountText;
-    private final Component requiredItemNameText;
 
     public BlockStatueRespawner() {
         super(FabricBlockSettings.copyOf(NetherBlocks.CINCINNASITE_BLOCK).luminance(15).noOcclusion());
@@ -62,7 +61,6 @@ public class BlockStatueRespawner extends BlockBaseNotFull implements BehaviourM
         int count = 4;
         requiredItem = new ItemStack(item, count);
         requiredItemCountText = Component.literal(Integer.toString(count));
-        requiredItemNameText = requiredItem.getHoverName();
     }
 
     @Override
@@ -121,7 +119,7 @@ public class BlockStatueRespawner extends BlockBaseNotFull implements BehaviourM
             return InteractionResult.SUCCESS;
         } else if (!world.isClientSide) {
             player.displayClientMessage(
-                    Component.translatable("message.spawn_help", requiredItemCountText, requiredItemNameText),
+                    Component.translatable("message.spawn_help", requiredItemCountText, requiredItem.getHoverName()),
                     true
             );
         }

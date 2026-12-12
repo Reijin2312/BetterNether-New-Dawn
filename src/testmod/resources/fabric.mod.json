@@ -9,6 +9,9 @@
       "org.betterx.betternether.gametest.BetterNetherGameTests",
       "org.betterx.betternether.gametest.BetterNetherContentGameTests",
       "org.betterx.betternether.gametest.BetterNetherSurvivalGameTests"
+    ],
+    "client": [
+      "org.betterx.betternether.gametest.FiguraStartupTest"
     ]
   },
   "depends": {
