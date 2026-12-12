@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="[1,)"
 license="MIT (CC BY-NC-SA 4.0 for some Assets)"
-issueTrackerURL="https://github.com/quiqueck/BetterNether/issues"
+issueTrackerURL="https://github.com/Reijin2312/BetterNether-New-Dawn/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -9,7 +9,7 @@ version="${version}"
 displayName="Better Nether"
 description="Mod that improves Nether"
 authors="quiqueck, paulevs (original author), edos_, Raijin2312"
-displayURL="https://www.curseforge.com/minecraft/mc-mods/betternether"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/betternether-neoforge"
 logoFile="assets/betternether/icon.png"
 
 [[dependencies.${mod_id}]]
