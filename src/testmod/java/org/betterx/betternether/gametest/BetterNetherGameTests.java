@@ -14,6 +14,10 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.Container;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -92,20 +96,43 @@ public final class BetterNetherGameTests implements ModInitializer {
     }
 
     @GameTest
-    public void dimensionUsesMultipleModBiomes(GameTestHelper helper) {
+    public void dimensionSelectsAllModBiomes(GameTestHelper helper) {
         var level = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
         helper.assertTrue(level != null, "Missing Nether dimension");
         var source = level.getChunkSource().getGenerator().getBiomeSource();
         var resolver = source.createUncachedResolver(level.getChunkSource().randomState());
-        var observed = new java.util.TreeSet<Identifier>();
-        for (int quartX = -512; quartX <= 512; quartX += 32) {
-            for (int quartZ = -512; quartZ <= 512; quartZ += 32) {
-                resolver.getNoiseBiome(quartX, 16, quartZ).unwrapKey().map(ResourceKey::identifier)
-                        .filter(id -> id.getNamespace().equals("betternether")).ifPresent(observed::add);
+        var expected = new java.util.TreeSet<Identifier>();
+        level.registryAccess().lookupOrThrow(Registries.BIOME).listElements()
+                .map(biome -> biome.key().identifier())
+                .filter(id -> id.getNamespace().equals("betternether")).forEach(expected::add);
+        var remaining = new java.util.TreeSet<>(expected);
+        var checkedChunks = new java.util.HashSet<Long>();
+        for (int radius = 512; radius <= 4096 && !remaining.isEmpty(); radius *= 2) {
+            for (int quartX = -radius + 7; quartX <= radius && !remaining.isEmpty(); quartX += 37) {
+                for (int quartZ = -radius + 11; quartZ <= radius && !remaining.isEmpty(); quartZ += 39) {
+                    for (int quartY = 4; quartY < 32; quartY += 7) {
+                        var sampled = resolver.getNoiseBiome(quartX, quartY, quartZ).unwrapKey()
+                                .map(ResourceKey::identifier).orElseThrow();
+                        int chunkX = quartX >> 2;
+                        int chunkZ = quartZ >> 2;
+                        if (remaining.contains(sampled)
+                                && checkedChunks.add(((long) chunkX << 32) | Integer.toUnsignedLong(chunkZ))) {
+                            // The block biome can be assigned from a neighboring noise sample.
+                            // Check the generated palettes across all vertical sections.
+                            var chunk = level.getChunk(chunkX, chunkZ,
+                                    net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES, true);
+                            chunk.collectBiomesInPalette(new java.util.HashSet<>()).stream()
+                                    .flatMap(biome -> biome.unwrapKey().stream())
+                                    .map(ResourceKey::identifier).forEach(remaining::remove);
+                        }
+                    }
+                }
             }
         }
-        helper.assertTrue(observed.size() >= 3, "Expected distinct BetterNether biomes from the active generator, got " + observed);
-        org.slf4j.LoggerFactory.getLogger(getClass()).info("Active Nether biome resolver selected {} mod biomes", observed.size());
+        helper.assertTrue(expected.size() >= 23, "Incomplete Nether biome pool: " + expected);
+        helper.assertTrue(remaining.isEmpty(), "Generated Nether chunks never contained " + remaining);
+        org.slf4j.LoggerFactory.getLogger(getClass()).info("Active Nether generation verified all {} mod biomes: {}",
+                expected.size(), expected);
         helper.succeed();
     }
 
@@ -360,5 +387,45 @@ public final class BetterNetherGameTests implements ModInitializer {
             helper.assertTrue(savedStack.is(Items.STICK) && savedStack.getCount() == 3,
                     "Wooden chest lost its inventory after saving and loading");
         });
+    }
+
+    @GameTest
+    public void onlyBedHeadsAreVillagerHomes(GameTestHelper helper) {
+        var redBed = BuiltInRegistries.BLOCK.getOptional(Identifier.parse("minecraft:red_bed")).orElseThrow();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            for (boolean occupied : new boolean[]{false, true}) {
+                var bed = redBed.defaultBlockState()
+                        .setValue(BedBlock.FACING, direction)
+                        .setValue(BedBlock.OCCUPIED, occupied);
+                var head = bed.setValue(BedBlock.PART, BedPart.HEAD);
+                var foot = bed.setValue(BedBlock.PART, BedPart.FOOT);
+                helper.assertTrue(PoiTypes.forState(head).filter(type -> type.is(PoiTypes.HOME)).isPresent(),
+                        "Villagers must be able to claim the head of the bed");
+                helper.assertTrue(PoiTypes.forState(foot).filter(type -> type.is(PoiTypes.HOME)).isEmpty(),
+                        "Villagers must never claim the foot of the bed");
+            }
+        }
+        var level = helper.getLevel();
+        var footPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var direction = (footPos.getX() & 15) == 15 ? Direction.WEST : Direction.EAST;
+        var headPos = footPos.relative(direction);
+        var sectionPos = net.minecraft.core.SectionPos.of(footPos);
+        var chunk = level.getChunkAt(footPos);
+        var section = chunk.getSection(chunk.getSectionIndex(footPos.getY()));
+        var state = redBed.defaultBlockState().setValue(BedBlock.FACING, direction);
+        section.setBlockState(footPos.getX() & 15, footPos.getY() & 15, footPos.getZ() & 15,
+                state.setValue(BedBlock.PART, BedPart.FOOT));
+        section.setBlockState(headPos.getX() & 15, headPos.getY() & 15, headPos.getZ() & 15,
+                state.setValue(BedBlock.PART, BedPart.HEAD));
+        var poi = level.getPoiManager();
+        var home = PoiTypes.forState(state.setValue(BedBlock.PART, BedPart.HEAD)).orElseThrow();
+        poi.add(footPos, home);
+        poi.add(headPos, home);
+        helper.assertTrue(poi.getType(footPos).isPresent(), "Expected a legacy home POI at the foot");
+        poi.checkConsistencyWithBlocks(sectionPos, section);
+        helper.assertTrue(poi.getType(footPos).isEmpty(), "Legacy home POI at the foot must be removed on chunk load");
+        helper.assertTrue(poi.getType(headPos).filter(type -> type.is(PoiTypes.HOME)).isPresent(),
+                "Loading a chunk must preserve the correct home POI at the head");
+        helper.succeed();
     }
 }
