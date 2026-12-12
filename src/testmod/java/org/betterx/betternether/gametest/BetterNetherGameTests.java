@@ -10,6 +10,10 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
@@ -367,6 +371,46 @@ public final class BetterNetherGameTests implements ModInitializer {
             throw new AssertionError("Packaged data failed to load. Recipes: " + missingRecipes + ", loot tables: " + missingLoot);
         }
         org.slf4j.LoggerFactory.getLogger(BetterNetherGameTests.class).info("Loaded all {} mod recipes and {} loot tables", recipeIds.size(), lootIds.size());
+        helper.succeed();
+    }
+
+    @GameTest
+    public void onlyBedHeadsAreVillagerHomes(GameTestHelper helper) {
+        var redBed = BuiltInRegistries.BLOCK.getOptional(Identifier.parse("minecraft:red_bed")).orElseThrow();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            for (boolean occupied : new boolean[]{false, true}) {
+                var bed = redBed.defaultBlockState()
+                        .setValue(BedBlock.FACING, direction)
+                        .setValue(BedBlock.OCCUPIED, occupied);
+                var head = bed.setValue(BedBlock.PART, BedPart.HEAD);
+                var foot = bed.setValue(BedBlock.PART, BedPart.FOOT);
+                helper.assertTrue(PoiTypes.forState(head).filter(type -> type.is(PoiTypes.HOME)).isPresent(),
+                        "Villagers must be able to claim the head of the bed");
+                helper.assertTrue(PoiTypes.forState(foot).filter(type -> type.is(PoiTypes.HOME)).isEmpty(),
+                        "Villagers must never claim the foot of the bed");
+            }
+        }
+        var level = helper.getLevel();
+        var footPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var direction = (footPos.getX() & 15) == 15 ? Direction.WEST : Direction.EAST;
+        var headPos = footPos.relative(direction);
+        var sectionPos = net.minecraft.core.SectionPos.of(footPos);
+        var chunk = level.getChunkAt(footPos);
+        var section = chunk.getSection(chunk.getSectionIndex(footPos.getY()));
+        var state = redBed.defaultBlockState().setValue(BedBlock.FACING, direction);
+        section.setBlockState(footPos.getX() & 15, footPos.getY() & 15, footPos.getZ() & 15,
+                state.setValue(BedBlock.PART, BedPart.FOOT));
+        section.setBlockState(headPos.getX() & 15, headPos.getY() & 15, headPos.getZ() & 15,
+                state.setValue(BedBlock.PART, BedPart.HEAD));
+        var poi = level.getPoiManager();
+        var home = PoiTypes.forState(state.setValue(BedBlock.PART, BedPart.HEAD)).orElseThrow();
+        poi.add(footPos, home);
+        poi.add(headPos, home);
+        helper.assertTrue(poi.getType(footPos).isPresent(), "Expected a legacy home POI at the foot");
+        poi.checkConsistencyWithBlocks(sectionPos, section);
+        helper.assertTrue(poi.getType(footPos).isEmpty(), "Legacy home POI at the foot must be removed on chunk load");
+        helper.assertTrue(poi.getType(headPos).filter(type -> type.is(PoiTypes.HOME)).isPresent(),
+                "Loading a chunk must preserve the correct home POI at the head");
         helper.succeed();
     }
 }
