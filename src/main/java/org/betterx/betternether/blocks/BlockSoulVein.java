@@ -1,7 +1,6 @@
 package org.betterx.betternether.blocks;
 
 import org.betterx.bclib.behaviours.interfaces.BehaviourClimableVine;
-import org.betterx.bclib.util.LootUtil;
 import org.betterx.betternether.blocks.materials.Materials;
 import org.betterx.betternether.interfaces.SurvivesOnNetherSand;
 import org.betterx.betternether.registry.NetherBlocks;
@@ -20,13 +19,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.Collections;
-import java.util.List;
 
 public class BlockSoulVein extends BlockBaseNotFull implements BonemealableBlock, SurvivesOnNetherSand, BehaviourClimableVine {
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 1, 16);
@@ -36,6 +30,7 @@ public class BlockSoulVein extends BlockBaseNotFull implements BonemealableBlock
                 .mapColor(MapColor.COLOR_PURPLE)
                 .randomTicks());
         this.setRenderLayer(BNRenderLayer.CUTOUT);
+        this.setDropItself(false);
     }
 
     @Override
@@ -82,14 +77,4 @@ public class BlockSoulVein extends BlockBaseNotFull implements BonemealableBlock
         if (world.getBlockState(pos.below()).getBlock() == Blocks.SOUL_SAND)
             world.setBlockAndUpdate(pos.below(), NetherBlocks.VEINED_SAND.defaultBlockState());
     }
-
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        ItemStack tool = builder.getParameter(LootContextParams.TOOL);
-        if (LootUtil.isCorrectTool(this, state, tool))
-            return Collections.singletonList(new ItemStack(this.asItem()));
-        else
-            return super.getDrops(state, builder);
-    }
-
 }
