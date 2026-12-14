@@ -1,11 +1,9 @@
 package org.betterx.betternether.blocks;
 
 import org.betterx.bclib.interfaces.tools.AddMineableAxe;
-import org.betterx.betternether.MHelper;
 import org.betterx.betternether.blocks.BNBlockProperties.JellyShape;
 import org.betterx.betternether.blocks.materials.Materials;
 import org.betterx.betternether.registry.NetherBlocks;
-import org.betterx.betternether.registry.NetherItems;
 import org.betterx.wover.block.api.BlockProperties;
 import org.betterx.wover.block.api.BlockProperties.TripleShape;
 
@@ -14,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -26,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -35,9 +31,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
 
-import com.google.common.collect.Lists;
-
-import java.util.List;
 
 public class BlockJellyfishMushroom extends BlockBaseNotFull implements AddMineableAxe {
     private static final VoxelShape TOP_SHAPE = box(1, 0, 1, 15, 16, 15);
@@ -54,6 +47,7 @@ public class BlockJellyfishMushroom extends BlockBaseNotFull implements AddMinea
                        .noOcclusion());
         boolean sodium = ModList.get().isLoaded("sodium");
         this.setRenderLayer(sodium ? BNRenderLayer.CUTOUT : BNRenderLayer.TRANSLUCENT);
+        this.setDropItself(false);
     }
 
     @Override
@@ -152,26 +146,4 @@ public class BlockJellyfishMushroom extends BlockBaseNotFull implements AddMinea
         super.stepOn(world, pos, state, entity);
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        if (state.getValue(SHAPE) == TripleShape.TOP) {
-            return Lists.newArrayList(
-                    new ItemStack(
-                            NetherBlocks.JELLYFISH_MUSHROOM_SAPLING,
-                            MHelper.randRange(1, 2, MHelper.RANDOM)
-                    ),
-                    new ItemStack(
-                            NetherItems.GLOWSTONE_PILE,
-                            MHelper.randRange(0, 2, MHelper.RANDOM)
-                    ),
-                    new ItemStack(Items.SLIME_BALL, MHelper.randRange(0, 1, MHelper.RANDOM))
-            );
-        } else if (state.getValue(SHAPE) == TripleShape.BOTTOM)
-            return Lists.newArrayList(new ItemStack(
-                    NetherBlocks.JELLYFISH_MUSHROOM_SAPLING,
-                    MHelper.randRange(1, 2, MHelper.RANDOM)
-            ));
-        else
-            return Lists.newArrayList(new ItemStack(NetherBlocks.MAT_NETHER_MUSHROOM.getStem()));
-    }
 }

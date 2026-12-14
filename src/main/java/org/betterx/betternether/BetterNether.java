@@ -5,6 +5,7 @@ import org.betterx.betternether.advancements.BNCriterion;
 import org.betterx.betternether.commands.CommandRegistry;
 import org.betterx.betternether.config.Config;
 import org.betterx.betternether.config.Configs;
+import org.betterx.betternether.config.FarmersDelightConfig;
 import org.betterx.betternether.loot.BNLoot;
 import org.betterx.betternether.menu.NetherBrewingStandMenu;
 import org.betterx.betternether.registry.*;
@@ -39,7 +40,7 @@ public class BetterNether {
 
     public BetterNether(IEventBus modBus) {
         C.registerDatapackListener(modBus);
-        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+        if (FarmersDelightConfig.isEnabled() && net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
             modBus.addListener(org.betterx.betternether.integration.FarmersDelightCompat::addCabinetsToBlockEntityType);
         }
         // Ensure registries are initialized before RegisterEvent listeners run.

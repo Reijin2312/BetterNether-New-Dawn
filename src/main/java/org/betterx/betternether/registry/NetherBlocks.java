@@ -1,5 +1,6 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.config.FarmersDelightConfig;
 import org.betterx.betternether.integration.FarmersDelightCompat;
 import org.betterx.bclib.api.v3.tag.BCLBlockTags;
 import org.betterx.bclib.blocks.*;
@@ -357,7 +358,7 @@ public class NetherBlocks {
         if (blocksRegistered) return;
         blocksRegistered = true;
 
-        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+        if (FarmersDelightConfig.isEnabled() && net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
             FarmersDelightCompat.registerCabinets();
         }
 
@@ -767,6 +768,7 @@ public class NetherBlocks {
             new BlockSoulSandstone(),
             "soul_sandstone",
             RecipeCategory.BUILDING_BLOCKS,
+            1,
             Blocks.SOUL_SAND
     );
 
@@ -1406,11 +1408,21 @@ public class NetherBlocks {
             RecipeCategory category,
             Block source
     ) {
-        final Block block = registerMakeable2X2(name, result, group, category, source,
-                BlockTags.SOUL_FIRE_BASE_BLOCKS, BlockTags.SOUL_SPEED_BLOCKS
-        );
-        ;
-        return block;
+        return registerMakeable2X2Soul(name, result, group, category, 4, source);
+    }
+
+    private static Block registerMakeable2X2Soul(
+            String name,
+            Block result,
+            String group,
+            RecipeCategory category,
+            int count,
+            Block source
+    ) {
+        registerBlockDirectly(name, result, BlockTags.SOUL_FIRE_BASE_BLOCKS, BlockTags.SOUL_SPEED_BLOCKS);
+        if (ModCore.isDatagen())
+            RecipesHelper.makeSimpleRecipe2(source, result, count, group, category);
+        return result;
     }
 
     public static Block registerMakeable2X2(

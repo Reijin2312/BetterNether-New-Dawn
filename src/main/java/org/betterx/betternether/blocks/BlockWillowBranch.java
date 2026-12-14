@@ -17,16 +17,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 
-import com.google.common.collect.Lists;
 
-import java.util.List;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.util.RandomSource;
 
 public class BlockWillowBranch extends BlockBaseNotFull implements AddMineableAxe {
     private static final VoxelShape V_SHAPE = Block.box(4, 0, 4, 12, 16, 12);
@@ -82,12 +78,4 @@ public class BlockWillowBranch extends BlockBaseNotFull implements AddMineableAx
                 : NetherBlocks.WILLOW_LEAVES);
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        if (state.getValue(SHAPE) == WillowBranchShape.END) {
-            return Lists.newArrayList(new ItemStack(NetherBlocks.MAT_WILLOW.getTorch()));
-        } else {
-            return Lists.newArrayList();
-        }
-    }
 }

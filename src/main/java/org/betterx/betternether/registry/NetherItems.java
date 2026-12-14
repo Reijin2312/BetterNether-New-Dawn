@@ -1,5 +1,6 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.config.FarmersDelightConfig;
 import org.betterx.betternether.integration.FarmersDelightCompat;
 import org.betterx.betternether.integration.VanillaBackportSpears;
 import net.neoforged.fml.ModList;
@@ -346,7 +347,7 @@ public class NetherItems {
         if (itemsRegistered) return;
         itemsRegistered = true;
 
-        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+        if (FarmersDelightConfig.isEnabled() && net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
             FarmersDelightCompat.registerKnives();
         }
 

@@ -10,6 +10,7 @@ import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import org.betterx.betternether.blocks.BlockLucisMushroom;
 import org.betterx.betternether.blocks.BNRenderLayer;
+import org.betterx.betternether.config.FarmersDelightConfig;
 import org.betterx.betternether.registry.NetherBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -40,6 +41,75 @@ public final class BetterNetherGameTests {
     private static final BlockPos POS = new BlockPos(1, 2, 1);
 
     private BetterNetherGameTests() {
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void lavaAndWaterMakeBlueObsidianOnSoulBlocks(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var lava = helper.absolutePos(new BlockPos(1, 3, 1));
+        var water = lava.east();
+        for (var base : List.of(Blocks.SOUL_SAND, Blocks.SOUL_SOIL, Blocks.STONE)) {
+            for (boolean waterFirst : new boolean[]{true, false}) {
+                level.setBlockAndUpdate(lava, Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(water, Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(lava.below(), base.defaultBlockState());
+                if (waterFirst) {
+                    level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+                    level.setBlockAndUpdate(lava, Blocks.LAVA.defaultBlockState());
+                } else {
+                    level.setBlockAndUpdate(lava, Blocks.LAVA.defaultBlockState());
+                    level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+                }
+                var expected = base == Blocks.STONE ? Blocks.OBSIDIAN : NetherBlocks.BLUE_OBSIDIAN;
+                helper.assertTrue(level.getBlockState(lava).is(expected),
+                        "Lava source on " + base + " must become " + expected + ", water first: " + waterFirst);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void tallMushroomsGrowFromBonemealOnNetherMycelium(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 3, 1));
+        level.setBlockAndUpdate(pos.below(), NetherBlocks.NETHER_MYCELIUM.defaultBlockState());
+        for (var small : List.of(Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM)) {
+            for (var clear : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 12, 1))) {
+                level.setBlockAndUpdate(clear, Blocks.AIR.defaultBlockState());
+            }
+            var large = small == Blocks.RED_MUSHROOM
+                    ? NetherBlocks.RED_LARGE_MUSHROOM : NetherBlocks.BROWN_LARGE_MUSHROOM;
+            var state = small.defaultBlockState();
+            level.setBlockAndUpdate(pos, state);
+            var mushroom = (net.minecraft.world.level.block.MushroomBlock) small;
+            helper.assertTrue(state.canSurvive(level, pos) && mushroom.isValidBonemealTarget(level, pos, state),
+                    small + " must accept bonemeal on Nether Mycelium");
+            level.setBlockAndUpdate(pos.above(), Blocks.STONE.defaultBlockState());
+            mushroom.performBonemeal(level, net.minecraft.util.RandomSource.create(0), pos, state);
+            helper.assertTrue(level.getBlockState(pos).is(small),
+                    small + " must remain planted when there is no room to grow");
+            level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+            for (int attempt = 0; attempt < 16 && level.getBlockState(pos).is(small); attempt++) {
+                mushroom.performBonemeal(level, net.minecraft.util.RandomSource.create(attempt), pos, state);
+            }
+            helper.assertTrue(level.getBlockState(pos).is(large) && level.getBlockState(pos.above()).is(large),
+                    small + " must grow its tall BetterNether variant at the planted position");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fourSoulSandCraftOneSoulSandstone(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 2,
+                List.of(new ItemStack(Items.SOUL_SAND), new ItemStack(Items.SOUL_SAND),
+                        new ItemStack(Items.SOUL_SAND), new ItemStack(Items.SOUL_SAND)));
+        var recipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+                input, level);
+        var result = recipe.map(value -> value.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+        helper.assertTrue(result.is(NetherBlocks.SOUL_SANDSTONE.asItem()) && result.getCount() == 1,
+                "Four soul sand must craft one soul sandstone, got " + result);
+        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE)
@@ -123,7 +193,7 @@ public final class BetterNetherGameTests {
         var level = helper.getLevel();
         var cabinetId = ResourceLocation.tryParse("betternether:stalagnate_cabinet");
         var knifeId = ResourceLocation.tryParse("betternether:cincinnasite_knife");
-        boolean installed = ModList.get().isLoaded("farmersdelight");
+        boolean installed = (FarmersDelightConfig.isEnabled() && ModList.get().isLoaded("farmersdelight"));
         var cabinet = BuiltInRegistries.BLOCK.getOptional(cabinetId);
         var knife = BuiltInRegistries.ITEM.getOptional(knifeId);
         helper.assertTrue(cabinet.isPresent() == installed && knife.isPresent() == installed,
@@ -413,7 +483,7 @@ public final class BetterNetherGameTests {
         var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betternether"))
                 .map(recipes::fileToId)
-                .filter(id -> ModList.get().isLoaded("farmersdelight") || !id.getPath().startsWith("compat/farmersdelight/"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && ModList.get().isLoaded("farmersdelight")) || !id.getPath().startsWith("compat/farmersdelight/"))
                 .filter(id -> ModList.get().isLoaded("vanillabackport") || !id.getPath().startsWith("compat/vanillabackport/"))
                 .filter(WoodenContent::generatedRecipeEnabled)
                 .filter(id -> !hasExternalWoodenVariant(server.getRecipeManager(), helper.getLevel().registryAccess(), id))
@@ -424,7 +494,7 @@ public final class BetterNetherGameTests {
         var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betternether"))
                 .map(lootTables::fileToId)
-                .filter(id -> ModList.get().isLoaded("farmersdelight") || !id.getPath().endsWith("_cabinet"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && ModList.get().isLoaded("farmersdelight")) || !id.getPath().endsWith("_cabinet"))
                 .sorted()
                 .toList();
         if (recipeIds.isEmpty() || lootIds.isEmpty()) {
