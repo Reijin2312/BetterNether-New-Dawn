@@ -22,7 +22,7 @@ public abstract class LavaBoatEntityMixin {
         }
     }
 
-    @Inject(method = "lavaHurt", at = @At("HEAD"), cancellable = true)
+    @Inject(method = {"lavaHurt", "lavaIgnite"}, at = @At("HEAD"), cancellable = true)
     private void bn_protectLavaBoatPassenger(CallbackInfo info) {
         if (getVehicle() instanceof LavaBoat boat && boat.bn_canTravelOnLava()) {
             info.cancel();
