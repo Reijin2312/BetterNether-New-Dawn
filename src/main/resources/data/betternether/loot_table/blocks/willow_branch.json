@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:willow_torch"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:willow_branch",
+        "state": {
+          "shape": "end"
+        }
+      }
+    }
+  ]
+}
