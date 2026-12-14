@@ -1,5 +1,6 @@
 package org.betterx.betternether.registry;
 
+import org.betterx.betternether.config.FarmersDelightConfig;
 import org.betterx.betternether.integration.FarmersDelightCompat;
 import org.betterx.bclib.api.v3.tag.BCLBlockTags;
 import org.betterx.bclib.blocks.*;
@@ -357,7 +358,7 @@ public class NetherBlocks {
         if (blocksRegistered) return;
         blocksRegistered = true;
 
-        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
+        if (FarmersDelightConfig.isEnabled() && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
             FarmersDelightCompat.registerCabinets();
         }
 
@@ -768,6 +769,7 @@ public class NetherBlocks {
             () -> new BlockSoulSandstone(),
             "soul_sandstone",
             RecipeCategory.BUILDING_BLOCKS,
+            1,
             Blocks.SOUL_SAND
     );
 
@@ -1418,19 +1420,6 @@ public class NetherBlocks {
         return registerSoulBlockBuilt(name, createBlockWithId(name, block::get));
     }
 
-    private static Block registerMakeable2X2SoulBuilt(
-            String name,
-            Block result,
-            String group,
-            RecipeCategory category,
-            Block source
-    ) {
-        final Block block = registerMakeable2X2Built(name, result, group, category, source,
-                BlockTags.SOUL_FIRE_BASE_BLOCKS, BlockTags.SOUL_SPEED_BLOCKS
-        );
-        return block;
-    }
-
     public static Block registerMakeable2X2Soul(
             String name,
             Supplier<? extends Block> result,
@@ -1438,7 +1427,22 @@ public class NetherBlocks {
             RecipeCategory category,
             Block source
     ) {
-        return registerMakeable2X2SoulBuilt(name, createBlockWithId(name, result::get), group, category, source);
+        return registerMakeable2X2Soul(name, result, group, category, 4, source);
+    }
+
+    private static Block registerMakeable2X2Soul(
+            String name,
+            Supplier<? extends Block> result,
+            String group,
+            RecipeCategory category,
+            int count,
+            Block source
+    ) {
+        Block block = createBlockWithId(name, result::get);
+        registerBlockDirectly(name, block, BlockTags.SOUL_FIRE_BASE_BLOCKS, BlockTags.SOUL_SPEED_BLOCKS);
+        if (ModCore.isDatagen())
+            RecipesHelper.makeSimpleRecipe2(source, block, count, group, category);
+        return block;
     }
 
     private static Block registerMakeable2X2Built(

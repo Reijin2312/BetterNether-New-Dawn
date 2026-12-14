@@ -4,6 +4,7 @@ import org.betterx.bclib.config.Configs;
 import org.betterx.bclib.config.WoodenContent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.Container;
+import org.betterx.betternether.config.FarmersDelightConfig;
 import org.betterx.betternether.registry.NetherItems;
 
 import net.fabricmc.api.ModInitializer;
@@ -40,7 +41,7 @@ public final class BetterNetherGameTests implements ModInitializer {
         var level = helper.getLevel();
         var cabinetId = Identifier.tryParse("betternether:stalagnate_cabinet");
         var knifeId = Identifier.tryParse("betternether:cincinnasite_knife");
-        boolean installed = FabricLoader.getInstance().isModLoaded("farmersdelight");
+        boolean installed = (FarmersDelightConfig.isEnabled() && FabricLoader.getInstance().isModLoaded("farmersdelight"));
         var cabinet = BuiltInRegistries.BLOCK.getOptional(cabinetId);
         var knife = BuiltInRegistries.ITEM.getOptional(knifeId);
         helper.assertTrue(cabinet.isPresent() == installed && knife.isPresent() == installed,
@@ -348,7 +349,7 @@ public final class BetterNetherGameTests implements ModInitializer {
         var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betternether"))
                 .map(recipes::fileToId)
-                .filter(id -> FabricLoader.getInstance().isModLoaded("farmersdelight") || !id.getPath().startsWith("compat/farmersdelight/"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && FabricLoader.getInstance().isModLoaded("farmersdelight")) || !id.getPath().startsWith("compat/farmersdelight/"))
                 .filter(WoodenContent::generatedRecipeEnabled)
                 .sorted()
                 .toList();
@@ -356,7 +357,7 @@ public final class BetterNetherGameTests implements ModInitializer {
         var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betternether"))
                 .map(lootTables::fileToId)
-                .filter(id -> FabricLoader.getInstance().isModLoaded("farmersdelight") || !id.getPath().endsWith("_cabinet"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && FabricLoader.getInstance().isModLoaded("farmersdelight")) || !id.getPath().endsWith("_cabinet"))
                 .sorted()
                 .toList();
         if (recipeIds.isEmpty() || lootIds.isEmpty()) {

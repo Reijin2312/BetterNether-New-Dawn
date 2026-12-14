@@ -2,6 +2,7 @@ package org.betterx.betternether.gametest;
 
 import net.minecraft.world.item.CreativeModeTabs;
 import org.betterx.bclib.config.Configs;
+import org.betterx.betternether.config.FarmersDelightConfig;
 import org.betterx.betternether.registry.NetherBlocks;
 import org.betterx.betternether.blocks.BlockStatueRespawner;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -47,7 +48,7 @@ public final class BetterNetherClientGameTest implements FabricClientGameTest {
             BetterNetherWorkshopClientTest.run(test, server, WORKBENCH);
             checkWoodenContentTabs(test);
             checkWoodenChest(test, server, "betternether:stalagnate_chest");
-            if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
+            if (FarmersDelightConfig.isEnabled() && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
                 checkWoodenChest(test, server, "betternether:stalagnate_cabinet");
             }
             checkPortal(test, server);
