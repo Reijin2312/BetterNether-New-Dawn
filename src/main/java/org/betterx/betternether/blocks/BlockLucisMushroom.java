@@ -3,10 +3,8 @@ package org.betterx.betternether.blocks;
 import org.betterx.bclib.behaviours.BehaviourBuilders;
 import org.betterx.bclib.interfaces.tools.AddMineableAxe;
 import org.betterx.betternether.BlocksHelper;
-import org.betterx.betternether.MHelper;
 import org.betterx.betternether.blocks.BNBlockProperties.EnumLucisShape;
 import org.betterx.betternether.registry.NetherBlocks;
-import org.betterx.betternether.registry.NetherItems;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,14 +18,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 
-import com.google.common.collect.Lists;
-
-import java.util.List;
 
 public class BlockLucisMushroom extends BlockBaseNotFull implements AddMineableAxe {
     private static final VoxelShape V_SHAPE = box(0, 0, 0, 16, 9, 16);
@@ -46,6 +40,7 @@ public class BlockLucisMushroom extends BlockBaseNotFull implements AddMineableA
         this.registerDefaultState(getStateDefinition().any()
                                                       .setValue(FACING, Direction.NORTH)
                                                       .setValue(SHAPE, EnumLucisShape.CORNER));
+        this.setDropItself(false);
     }
 
     @Override
@@ -57,13 +52,6 @@ public class BlockLucisMushroom extends BlockBaseNotFull implements AddMineableA
         return V_SHAPE;
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        return Lists.newArrayList(
-                new ItemStack(NetherBlocks.LUCIS_SPORE),
-                new ItemStack(NetherItems.GLOWSTONE_PILE, MHelper.randRange(2, 4, MHelper.RANDOM))
-        );
-    }
 
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {

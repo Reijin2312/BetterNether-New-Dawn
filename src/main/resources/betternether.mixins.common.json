@@ -3,6 +3,8 @@
   "package": "org.betterx.betternether.mixin.common",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "LavaBoatMixin",
+    "LavaBoatEntityMixin",
     "BrewingStandIngredientSlotMixin",
     "AbstractFurnaceBlockEntityMixin",
     "BlockAgeProcessorMixin",
@@ -13,7 +15,6 @@
     "CopperGolemAiMixin",
     "DeltaFeatureMixin",
     "LightningRodBlockMixin",
-    "LiquidBlockMixin",
     "LivingEntityEffectMixin",
     "LootTableBuilderAccessor",
     "MapMixin",
