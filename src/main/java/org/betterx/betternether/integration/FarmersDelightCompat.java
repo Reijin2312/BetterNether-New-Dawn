@@ -50,9 +50,14 @@ public final class FarmersDelightCompat {
     }
 
     public static void registerKnives() {
-        NetherItems.registerTool("cincinnasite_knife", () -> knife("cincinnasite_knife", BNToolMaterial.CINCINNASITE.toolMaterial(), false));
-        NetherItems.registerTool("nether_ruby_knife", () -> knife("nether_ruby_knife", BNToolMaterial.NETHER_RUBY.toolMaterial(), false));
-        NetherItems.registerTool("flaming_ruby_knife", () -> knife("flaming_ruby_knife", BNToolMaterial.FLAMING_RUBY.toolMaterial(), true));
+        registerKnife("cincinnasite_knife", BNToolMaterial.CINCINNASITE.toolMaterial(), false);
+        registerKnife("nether_ruby_knife", BNToolMaterial.NETHER_RUBY.toolMaterial(), false);
+        registerKnife("flaming_ruby_knife", BNToolMaterial.FLAMING_RUBY.toolMaterial(), true);
+    }
+
+    private static void registerKnife(String name, ToolMaterial tier, boolean fireResistant) {
+        var item = knife(name, tier, fireResistant);
+        NetherItems.getItemRegistry().registerAsTool(name, item);
     }
 
     private static KnifeItem knife(String name, ToolMaterial tier, boolean fireResistant) {
