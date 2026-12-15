@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.Container;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import org.betterx.betternether.blocks.BlockLucisMushroom;
@@ -283,7 +284,16 @@ public final class BetterNetherGameTests {
             var storage = (Container) blockEntity;
             storage.setItem(0, new ItemStack(net.minecraft.world.item.Items.STICK, 3));
             helper.assertTrue(storage.getItem(0).getCount() == 3, "Cabinet must store its inventory");
+            var stoveId = Identifier.tryParse("farmersdelight:stove");
+            var stove = BuiltInRegistries.ITEM.getOptional(stoveId).orElseThrow().getDefaultInstance();
+            helper.assertTrue(stoveId.equals(stove.get(DataComponents.ITEM_MODEL)),
+                    "Farmer's Delight stove must keep its own item model when knives are registered");
             var stack = new ItemStack(knife.orElseThrow());
+            helper.assertTrue(knifeId.equals(stack.get(DataComponents.ITEM_MODEL)),
+                    "The knife must keep its own item model");
+            var attributes = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+            helper.assertTrue(attributes != null && !attributes.modifiers().isEmpty(),
+                    "The knife must keep its attack attributes");
             var knives = TagKey.create(Registries.ITEM, Identifier.tryParse("c:tools/knife"));
             helper.assertTrue(stack.is(knives) && stack.isDamageableItem(), "The knife must support durability and cutting recipes");
         }

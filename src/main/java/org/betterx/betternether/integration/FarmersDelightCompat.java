@@ -1,5 +1,6 @@
 package org.betterx.betternether.integration;
 
+import org.betterx.betternether.BetterNether;
 import org.betterx.betternether.items.materials.BNToolMaterial;
 import org.betterx.betternether.registry.NetherBlocks;
 import org.betterx.betternether.registry.NetherItems;
@@ -41,13 +42,19 @@ public final class FarmersDelightCompat {
     }
 
     public static void registerKnives() {
-        NetherItems.registerTool("cincinnasite_knife", () -> knife(BNToolMaterial.CINCINNASITE.toolMaterial(), false));
-        NetherItems.registerTool("nether_ruby_knife", () -> knife(BNToolMaterial.NETHER_RUBY.toolMaterial(), false));
-        NetherItems.registerTool("flaming_ruby_knife", () -> knife(BNToolMaterial.FLAMING_RUBY.toolMaterial(), true));
+        registerKnife("cincinnasite_knife", BNToolMaterial.CINCINNASITE.toolMaterial(), false);
+        registerKnife("nether_ruby_knife", BNToolMaterial.NETHER_RUBY.toolMaterial(), false);
+        registerKnife("flaming_ruby_knife", BNToolMaterial.FLAMING_RUBY.toolMaterial(), true);
     }
 
-    private static KnifeItem knife(ToolMaterial tier, boolean fireResistant) {
-        var properties = new Item.Properties();
+    private static void registerKnife(String name, ToolMaterial tier, boolean fireResistant) {
+        var item = knife(name, tier, fireResistant);
+        NetherItems.getItemRegistry().registerAsTool(name, item);
+    }
+
+    private static KnifeItem knife(String name, ToolMaterial tier, boolean fireResistant) {
+        var id = ResourceKey.create(Registries.ITEM, BetterNether.C.mk(name));
+        var properties = new Item.Properties().setId(id);
         if (fireResistant) properties.fireResistant();
         return new KnifeItem(tier, properties);
     }
