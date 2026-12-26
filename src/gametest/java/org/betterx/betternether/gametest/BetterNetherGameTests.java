@@ -59,6 +59,8 @@ public final class BetterNetherGameTests {
         Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(
                 id("upstream_regressions"), new TestEnvironmentDefinition.AllOf());
         TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment, id(TEMPLATE), 200, 0, true);
+        event.registerTest(id("biome_config_keeps_disabled_biomes"),
+                new DirectTestInstance(data, BetterNetherGameTests::biomeConfigKeepsDisabledBiomes));
         event.registerTest(id("only_bed_heads_are_villager_homes"),
                 new DirectTestInstance(data, BetterNetherGameTests::onlyBedHeadsAreVillagerHomes));
         event.registerTest(id("november_balance_resources_are_packaged"),
@@ -459,6 +461,15 @@ public final class BetterNetherGameTests {
         helper.assertTrue(poi.getType(footPos).isEmpty(), "Legacy home POI at the foot must be removed on chunk load");
         helper.assertTrue(poi.getType(headPos).filter(type -> type.is(PoiTypes.HOME)).isPresent(),
                 "Loading a chunk must preserve the correct home POI at the head");
+        helper.succeed();
+    }
+
+    public static void biomeConfigKeepsDisabledBiomes(GameTestHelper helper) {
+        try {
+            org.betterx.betternether.config.BiomeConfigMigrationTest.run();
+        } catch (java.io.IOException exception) {
+            throw new java.io.UncheckedIOException(exception);
+        }
         helper.succeed();
     }
 }
