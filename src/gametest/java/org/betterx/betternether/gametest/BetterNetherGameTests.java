@@ -574,4 +574,14 @@ public final class BetterNetherGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void biomeConfigKeepsDisabledBiomes(GameTestHelper helper) {
+        try {
+            org.betterx.betternether.config.BiomeConfigMigrationTest.run();
+        } catch (java.io.IOException exception) {
+            throw new java.io.UncheckedIOException(exception);
+        }
+        helper.succeed();
+    }
 }
