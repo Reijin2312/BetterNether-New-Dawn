@@ -373,4 +373,14 @@ public final class BetterNetherGameTests implements FabricGameTest {
         helper.assertTrue(!mushroom.defaultBlockState().canOcclude(), "Lucis Mushroom must not cull supporting faces");
         helper.succeed();
     }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void biomeConfigKeepsDisabledBiomes(GameTestHelper helper) {
+        try {
+            org.betterx.betternether.config.BiomeConfigMigrationTest.run();
+        } catch (java.io.IOException exception) {
+            throw new java.io.UncheckedIOException(exception);
+        }
+        helper.succeed();
+    }
 }
