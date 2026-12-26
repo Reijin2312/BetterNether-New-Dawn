@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "betternether:block/stalagnate_cabinet_front_open",
+    "side": "betternether:block/stalagnate_planks",
+    "top": "betternether:block/stalagnate_planks"
+  }
+}
