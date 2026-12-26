@@ -61,6 +61,8 @@ public final class BetterNetherGameTests {
         Holder<TestEnvironmentDefinition> environment = event.registerEnvironment(
                 id("upstream_regressions"), new TestEnvironmentDefinition.AllOf());
         TestData<Holder<TestEnvironmentDefinition>> data = new TestData<>(environment, id(TEMPLATE), 200, 0, true);
+        event.registerTest(id("biome_config_keeps_disabled_biomes"),
+                new DirectTestInstance(data, BetterNetherGameTests::biomeConfigKeepsDisabledBiomes));
         event.registerTest(id("lucis_mushroom_uses_cutout"),
                 new DirectTestInstance(data, BetterNetherGameTests::lucisMushroomUsesCutout));
         event.registerTest(id("only_bed_heads_are_villager_homes"),
@@ -462,6 +464,15 @@ public final class BetterNetherGameTests {
         helper.assertTrue(mushroom.getRenderLayer() == BNRenderLayer.CUTOUT,
                 "Transparent Lucis Mushroom textures must use the cutout layer");
         helper.assertTrue(!mushroom.defaultBlockState().canOcclude(), "Lucis Mushroom must not cull supporting faces");
+        helper.succeed();
+    }
+
+    public static void biomeConfigKeepsDisabledBiomes(GameTestHelper helper) {
+        try {
+            org.betterx.betternether.config.BiomeConfigMigrationTest.run();
+        } catch (java.io.IOException exception) {
+            throw new java.io.UncheckedIOException(exception);
+        }
         helper.succeed();
     }
 }
