@@ -1,5 +1,7 @@
 package org.betterx.betternether;
 
+import org.betterx.betternether.config.FarmersDelightConfig;
+
 import org.betterx.bclib.BCLib;
 import org.betterx.betternether.commands.CommandRegistry;
 import org.betterx.betternether.config.Config;
@@ -36,6 +38,9 @@ public class BetterNether {
     }
 
     public BetterNether(IEventBus modBus) {
+        if (FarmersDelightConfig.isEnabled() && net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
+            modBus.addListener(org.betterx.betternether.integration.FarmersDelightCompat::addCabinetsToBlockEntityType);
+        }
         C.registerDatapackListener(modBus);
         // Ensure registries are initialized before RegisterEvent listeners run.
         NetherBlocks.getBlockRegistry();

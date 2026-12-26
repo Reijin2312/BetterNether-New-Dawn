@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "betternether:nether_ruby_knife",
+  "addition": "minecraft:sculk_catalyst",
+  "template": "betternether:flaming_ruby_upgrade_smithing_template",
+  "result": {
+    "id": "betternether:flaming_ruby_knife"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "betternether:flaming_ruby_knife"
+    }
+  ]
+}

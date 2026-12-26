@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "betternether:block/willow_cabinet_front",
+    "side": "betternether:block/willow_planks",
+    "top": "betternether:block/willow_planks"
+  }
+}
