@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Boat.class)
@@ -27,11 +28,11 @@ public abstract class LavaBoatMixin implements LavaBoat {
         return getDropItem().builtInRegistryHolder().is(BOATS);
     }
 
-    @Redirect(method = {"getWaterLevelAbove", "checkInWater", "isUnderwater", "checkFallDamage"},
+    @WrapOperation(method = {"getWaterLevelAbove", "checkInWater", "isUnderwater", "checkFallDamage"},
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
-    private boolean bn_acceptLava(FluidState fluid, TagKey<Fluid> tag) {
-        return fluid.is(tag) || tag == FluidTags.WATER && fluid.is(FluidTags.LAVA) && bn_canTravelOnLava();
+    private boolean bn_acceptLava(FluidState fluid, TagKey<Fluid> tag, Operation<Boolean> original) {
+        return original.call(fluid, tag) || tag == FluidTags.WATER && fluid.is(FluidTags.LAVA) && bn_canTravelOnLava();
     }
 
     @Inject(method = "canAddPassenger", at = @At("HEAD"), cancellable = true)
